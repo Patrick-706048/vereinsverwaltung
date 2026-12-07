@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Providers;
+
+use App\Enums\Funktion;
+use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        // Mehrere Vorstandsmitglieder im gleichen WLAN dürfen sich anmelden: begrenzt wird je E-Mail und Adresse, zusätzlich großzügig je Adresse.
+        RateLimiter::for('anmelden', fn (Request $r) => [Limit::perMinute(6)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()), Limit::perMinute(60)->by($r->ip())]);
+        RateLimiter::for('code', fn (Request $r) => [Limit::perMinute(6)->by('code|'.($r->session()->get('zf_offen') ?? $r->ip())), Limit::perMinute(60)->by($r->ip())]);
+        foreach (Funktion::cases() as $funktion) {
+            Gate::define($funktion->value, fn (User $user) => $user->darf($funktion));
+        }
+    }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotoerlaubnis unterschreiben · Entwurf</title><link rel="stylesheet" href="design.css">
+<style>canvas{width:100%;height:180px;background:#0f1015;border:2px dashed var(--line);border-radius:12px;touch-action:none}
+.long{max-height:200px;overflow:auto}</style></head>
+<body>
+<div class="top"><h1>Vereinsverwaltung</h1><span class="pill ok">Beispieldaten</span></div>
+<main style="max-width:560px">
+ <p class="hint">Persönlicher Link, einmal nutzbar, gültig bis 24. Juli 2027</p>
+ <h2>Foto- und Videoerlaubnis</h2>
+ <p class="dim">Projekt: Beispielprojekt 2027 · Clara Beispiel</p>
+ <div class="card long"><p>Hiermit erlaube ich dem Verein, bei den Veranstaltungen des Projekts Fotos und Videos von mir zu machen und für die Vereinsarbeit zu verwenden. (Platzhaltertext, der Wortlaut wird vom Vorstand festgelegt und je Fassung gespeichert.)</p>
+  <p>Die Erlaubnis kann ich jederzeit für die Zukunft widerrufen.</p></div>
+ <label class="row" style="border:0"><input type="checkbox"> <span>Ich habe den Text gelesen.</span></label>
+ <label class="row" style="border:0"><input type="checkbox"> <span>Fotos auch auf der Website und in sozialen Medien</span></label>
+ <h3 style="margin:14px 0 6px">Unterschrift</h3>
+ <canvas id="c"></canvas>
+ <p class="row" style="border:0"><button id="clr">Löschen</button> <button class="primary" style="flex:1">Unterschreiben und absenden</button></p>
+ <p class="hint">Danach erhältst du den Text mit deiner Unterschrift per E-Mail. Bei Minderjährigen unterschreibt ein Elternteil.</p>
+ <div class="note">Entwurf. Die Unterschrift wird hier nicht gespeichert.</div>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let d=false;
+function size(){const r=c.getBoundingClientRect();c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;x.scale(devicePixelRatio,devicePixelRatio);x.lineWidth=2.5;x.lineCap='round';x.strokeStyle='#e9eaf0'}
+size();const p=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+c.onpointerdown=e=>{d=true;x.beginPath();x.moveTo(...p(e))};c.onpointermove=e=>{if(d){x.lineTo(...p(e));x.stroke()}};c.onpointerup=()=>d=false;
+document.getElementById('clr').onclick=()=>{x.clearRect(0,0,c.width,c.height)};
+</script></body></html>

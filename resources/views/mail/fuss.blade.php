@@ -1,0 +1,2 @@
+<hr style="border:0;border-top:1px solid #ccc;margin:18px 0 8px">
+<p style="font-size:12px;color:#666">Diese E-Mail wurde automatisch von der Vereinsverwaltung von {{ config('app.verein_name') }} verschickt. {{ config('app.verein_kontakt') ? 'Bei Fragen oder Zweifeln, ob die Mail echt ist: '.config('app.verein_kontakt').'.' : 'Bei Zweifeln, ob die Mail echt ist, frag bitte direkt beim Verein nach.' }} Klicke nur auf Links, die du erwartest, und gib niemals Passwörter in Antworten auf diese Mail an.</p>

@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Funktion;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+#[Fillable(['name', 'email', 'password', 'funktionen', 'aktiv', 'muss_passwort_aendern'])]
+#[Hidden(['password', 'remember_token', 'totp_secret', 'totp_wiederherstellung'])]
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'funktionen' => 'array',
+            'aktiv' => 'boolean',
+            'muss_passwort_aendern' => 'boolean',
+            'totp_secret' => 'encrypted',
+            'totp_bestaetigt_am' => 'datetime',
+            'totp_wiederherstellung' => 'encrypted:array',
+        ];
+    }
+
+    public function darf(Funktion $funktion): bool
+    {
+        return in_array($funktion->value, $this->funktionen ?? [], true);
+    }
+
+    /** Mindestens eine Person muss die Rechte verwalten können: letzte Person nicht abwählen. */
+    public static function letzteRechteverwaltung(self $user): bool
+    {
+        return $user->darf(Funktion::RechteVerwalten)
+            && static::whereJsonContains('funktionen', Funktion::RechteVerwalten->value)->count() <= 1;
+    }
+}

@@ -1,0 +1,26 @@
+/* Farben und Bedienelemente aus CueKiste übernommen */
+:root { color-scheme: dark; --bg:#15161d; --panel:#1f212b; --line:#32343f; --text:#e9eaf0; --dim:#9a9cab;
+        --green:#3ecf8e; --amber:#f5b942; --red:#ff6b6b; --blue:#5b9dff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.top { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.top h1 { font-size:18px; margin:0 auto 0 0; }
+nav a { color:var(--dim); text-decoration:none; padding:6px 10px; border-radius:8px; }
+nav a.on, nav a:hover { color:var(--text); background:var(--panel); }
+main { max-width:980px; margin:0 auto; padding:16px 20px 80px; }
+h2 { font-size:22px; margin:8px 0 4px; } h3 { font-size:16px; margin:0; }
+.dim { color:var(--dim); } .hint { color:var(--dim); font-size:13px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:12px 0; }
+.card header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
+.row { display:flex; gap:10px; align-items:center; padding:9px 2px; border-top:1px solid var(--line); flex-wrap:wrap; }
+.row .t { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
+.pill { border-radius:99px; padding:3px 11px; font-size:13px; border:1px solid currentColor; white-space:nowrap; }
+.ok { color:var(--green); } .warn { color:var(--amber); } .bad { color:var(--red); } .info { color:var(--blue); }
+button, .btn { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+button:hover, .btn:hover { border-color:var(--blue); }
+.primary { background:var(--text); color:#121316; border-color:var(--text); font-weight:700; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.big { font-size:34px; font-weight:700; }
+.bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-top:6px; } .bar i { display:block; height:100%; background:var(--green); }
+.note { border:2px dashed var(--line); border-radius:12px; padding:10px 14px; color:var(--dim); margin-top:18px; }
+@media (max-width:600px){ main { padding:10px 12px 80px; } .big { font-size:28px; } }

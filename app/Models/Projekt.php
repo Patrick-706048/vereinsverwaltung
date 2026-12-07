@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Projekt extends Model
+{
+    protected $table = 'projekte';
+
+    protected $fillable = ['projektreihe_id', 'name', 'termin', 'beschreibung'];
+
+    protected function casts(): array
+    {
+        return ['termin' => 'date'];
+    }
+
+    public function reihe(): BelongsTo
+    {
+        return $this->belongsTo(Projektreihe::class, 'projektreihe_id');
+    }
+
+    public function bereiche(): HasMany
+    {
+        return $this->hasMany(Bereich::class);
+    }
+
+    public function beteiligte(): BelongsToMany
+    {
+        return $this->belongsToMany(Person::class, 'projekt_person');
+    }
+
+    /** Tage bis zum Termin, negativ nach dem Termin. */
+    public function tageBisTermin(): int
+    {
+        return (int) now()->startOfDay()->diffInDays($this->termin->startOfDay(), false);
+    }
+}
