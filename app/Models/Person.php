@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\NachweisArt;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -9,11 +10,23 @@ class Person extends Model
 {
     protected $table = 'personen';
 
-    protected $fillable = ['name', 'email', 'ist_mitglied', 'geburtsdatum', 'sorgeberechtigte_email', 'sorgeberechtigte_name', 'austritt_zum', 'anonymisiert_am', 'loeschantrag_am', 'gesperrt_am'];
+    protected $fillable = ['name', 'email', 'ist_mitglied', 'geburtsdatum', 'sorgeberechtigte_email', 'sorgeberechtigte_name', 'austritt_zum', 'anonymisiert_am', 'loeschantrag_am', 'gesperrt_am', 'mitwirkung', 'bewirtung'];
+
+    protected $attributes = ['mitwirkung' => true, 'bewirtung' => false];
 
     protected function casts(): array
     {
-        return ['ist_mitglied' => 'boolean', 'geburtsdatum' => 'date', 'austritt_zum' => 'date', 'anonymisiert_am' => 'datetime', 'loeschantrag_am' => 'datetime', 'gesperrt_am' => 'datetime'];
+        return ['ist_mitglied' => 'boolean', 'mitwirkung' => 'boolean', 'bewirtung' => 'boolean', 'geburtsdatum' => 'date', 'austritt_zum' => 'date', 'anonymisiert_am' => 'datetime', 'loeschantrag_am' => 'datetime', 'gesperrt_am' => 'datetime'];
+    }
+
+    /** Sicherheit nur bei Mitwirkung, Hygiene nur bei Bewirtung. Die Fotoerlaubnis betrifft alle. */
+    public function braucht(NachweisArt $art): bool
+    {
+        return match ($art) {
+            NachweisArt::Sicherheit => $this->mitwirkung,
+            NachweisArt::Hygiene => $this->bewirtung,
+            NachweisArt::Foto => true,
+        };
     }
 
     public function minderjaehrig(): bool

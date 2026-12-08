@@ -35,7 +35,7 @@ class NachweisController extends Controller
         $d = $request->validate(['art' => ['required', Rule::enum(NachweisArt::class)], 'personen' => ['array'], 'personen.*' => ['integer']]);
         $art = NachweisArt::from($d['art']);
         $ids = $d['personen'] ?? $projekt->beteiligte()->pluck('personen.id')->all();
-        $personen = $projekt->beteiligte()->whereIn('personen.id', $ids)->get();
+        $personen = $projekt->beteiligte()->whereIn('personen.id', $ids)->get()->filter(fn (Person $p) => $p->braucht($art));
         $zaehler = ['gesendet' => 0, 'bereits' => 0];
         $ohne = [];
         foreach ($personen as $p) {

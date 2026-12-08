@@ -57,11 +57,11 @@
   <div class="row"><span class="t"><b>{{ $z['person']->name }}</b> @if($z['person']->minderjaehrig())<span class="pill warn">minderjährig</span>@endif</span>
    @foreach(\App\Enums\NachweisArt::cases() as $art)
     @php($n = $z['stand'][$art->value])
-    @php($st = $n?->status() ?? 'fehlt')
-    <span class="nowrap"><span class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim'][$st] }}">{{ ['sicherheit'=>'Sicherheit','foto'=>'Foto','hygiene'=>'Hygiene'][$art->value] }}: {{ $st }}</span>
+    @php($st = $n?->status() ?? ($z['person']->braucht($art) ? 'fehlt' : 'nicht nötig'))
+    <span class="nowrap"><span class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$st] }}">{{ ['sicherheit'=>'Sicherheit','foto'=>'Foto','hygiene'=>'Hygiene'][$art->value] }}: {{ $st }}</span>
     @if($n && $n->dokument_pfad)<a class="btn" href="{{ route('nachweise.dokument', $n) }}" title="Dokument">PDF</a>
      <form method="post" action="{{ route('nachweise.widerruf', $n) }}">@csrf @method('PATCH')<button title="Widerruf markieren oder zurücknehmen">{{ $n->widerrufen_am ? 'Widerruf aufheben' : 'Widerruf' }}</button></form>@endif
-    @can('vor_ort_unterschreiben') @if($st !== 'unterschrieben')<form method="post" action="{{ route('vorort.anlegen') }}">@csrf<input type="hidden" name="person_id" value="{{ $z['person']->id }}"><input type="hidden" name="art" value="{{ $art->value }}"><input type="hidden" name="projekt_id" value="{{ $projekt->id }}"><button title="Vor Ort unterschreiben lassen" style="padding:4px 10px">Vor Ort</button></form>@endif @endcan</span>
+    @can('vor_ort_unterschreiben') @if($st !== 'unterschrieben' && $z['person']->braucht($art))<form method="post" action="{{ route('vorort.anlegen') }}">@csrf<input type="hidden" name="person_id" value="{{ $z['person']->id }}"><input type="hidden" name="art" value="{{ $art->value }}"><input type="hidden" name="projekt_id" value="{{ $projekt->id }}"><button title="Vor Ort unterschreiben lassen" style="padding:4px 10px">Vor Ort</button></form>@endif @endcan</span>
    @endforeach</div>
  @empty<p class="dim">Noch keine Beteiligten.</p>@endforelse
 </div>
@@ -70,7 +70,11 @@
  <x-hilfe k="projekt_beteiligte" />
  @forelse($projekt->beteiligte as $b)
   <div class="row"><span class="t">{{ $b->name }} <span class="dim">{{ $b->ist_mitglied ? 'Mitglied' : 'Gast' }}{{ $b->minderjaehrig() ? ', minderjährig' : '' }}</span></span>
-   @can('projekte_verwalten')<form method="post" action="{{ route('beteiligte.weg', [$projekt, $b]) }}">@csrf @method('DELETE')<button>Entfernen</button></form>@endcan</div>
+   @can('projekte_verwalten')<form method="post" action="{{ route('beteiligte.haken', [$projekt, $b]) }}" class="nowrap">@csrf @method('PATCH')
+     <label><input type="checkbox" name="mitwirkung" value="1" @checked($b->mitwirkung) onchange="this.form.submit()"> Mitwirkung</label>
+     <label><input type="checkbox" name="bewirtung" value="1" @checked($b->bewirtung) onchange="this.form.submit()"> Bewirtung</label>
+     <noscript><button>Speichern</button></noscript></form>
+   <form method="post" action="{{ route('beteiligte.weg', [$projekt, $b]) }}">@csrf @method('DELETE')<button>Entfernen</button></form>@endcan</div>
  @empty<p class="dim">Noch keine Beteiligten.</p>@endforelse
  @can('projekte_verwalten')
  <form method="post" action="{{ route('beteiligte.hinzu', $projekt) }}" class="row">@csrf

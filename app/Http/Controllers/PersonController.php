@@ -12,7 +12,7 @@ class PersonController extends Controller
 {
     private function regeln(): array
     {
-        return ['name' => ['required', 'string', 'max:120'], 'email' => ['nullable', 'email', 'max:190'], 'ist_mitglied' => ['boolean'],
+        return ['name' => ['required', 'string', 'max:120'], 'email' => ['nullable', 'email', 'max:190'], 'ist_mitglied' => ['boolean'], 'mitwirkung' => ['boolean'], 'bewirtung' => ['boolean'],
             'geburtsdatum' => ['nullable', 'date', 'before:today'], 'sorgeberechtigte_email' => ['nullable', 'email', 'max:190'], 'sorgeberechtigte_name' => ['nullable', 'string', 'max:120']];
     }
 
@@ -30,7 +30,9 @@ class PersonController extends Controller
     {
         Gate::authorize('mitglieder_verwalten');
         $d = $request->validate($this->regeln());
-        $d['ist_mitglied'] = $request->boolean('ist_mitglied');
+        foreach (['ist_mitglied', 'mitwirkung', 'bewirtung'] as $haken) {
+            $d[$haken] = $request->boolean($haken);
+        }
         $person = Person::create($d);
 
         return redirect()->route('personen.bearbeiten', $person)->with('hinweis', 'Person „'.$person->name.'“ wurde angelegt. Hier kannst du die Angaben noch ergänzen.');
@@ -47,7 +49,9 @@ class PersonController extends Controller
     {
         Gate::authorize('mitglieder_verwalten');
         $d = $request->validate($this->regeln());
-        $d['ist_mitglied'] = $request->boolean('ist_mitglied');
+        foreach (['ist_mitglied', 'mitwirkung', 'bewirtung'] as $haken) {
+            $d[$haken] = $request->boolean($haken);
+        }
         $person->update($d);
 
         return back()->with('hinweis', 'Gespeichert.');
@@ -60,6 +64,16 @@ class PersonController extends Controller
         $projekt->beteiligte()->syncWithoutDetaching([$d['person_id']]);
 
         return back()->with('hinweis', 'Person zum Projekt hinzugefügt.');
+    }
+
+    /** Haken Mitwirkung und Bewirtung direkt in der Beteiligtenliste. */
+    public function aufgabenfeld(Request $request, Projekt $projekt, Person $person): RedirectResponse
+    {
+        Gate::authorize('projekte_verwalten');
+        abort_unless($projekt->beteiligte()->whereKey($person->id)->exists(), 404);
+        $person->update(['mitwirkung' => $request->boolean('mitwirkung'), 'bewirtung' => $request->boolean('bewirtung')]);
+
+        return back()->with('hinweis', 'Gespeichert für '.$person->name.'.');
     }
 
     public function entfernen(Projekt $projekt, Person $person): RedirectResponse

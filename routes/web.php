@@ -78,6 +78,7 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::get('/personen/{person}', [PersonController::class, 'bearbeiten'])->name('personen.bearbeiten');
     Route::put('/personen/{person}', [PersonController::class, 'aendern'])->name('personen.aendern');
     Route::post('/projekte/{projekt}/beteiligte', [PersonController::class, 'beteiligen'])->name('beteiligte.hinzu');
+    Route::patch('/projekte/{projekt}/beteiligte/{person}', [PersonController::class, 'aufgabenfeld'])->name('beteiligte.haken');
     Route::delete('/projekte/{projekt}/beteiligte/{person}', [PersonController::class, 'entfernen'])->name('beteiligte.weg');
     Route::get('/nachweise', [NachweisController::class, 'uebersicht'])->name('nachweise.uebersicht');
     Route::get('/nachweise/texte', [NachweisController::class, 'texte'])->name('nachweise.texte');

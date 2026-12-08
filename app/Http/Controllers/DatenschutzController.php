@@ -42,7 +42,7 @@ class DatenschutzController extends Controller
         $daten = [
             'erstellt_am' => now()->toIso8601String(),
             'verein' => config('app.verein_name'),
-            'person' => $person->only(['id', 'name', 'email', 'ist_mitglied', 'geburtsdatum', 'sorgeberechtigte_email', 'austritt_zum', 'created_at']),
+            'person' => $person->only(['id', 'name', 'email', 'ist_mitglied', 'mitwirkung', 'bewirtung', 'geburtsdatum', 'sorgeberechtigte_email', 'austritt_zum', 'created_at']),
             'projekte' => $person->projekte()->get(['projekte.id', 'name', 'termin'])->map->only(['name', 'termin'])->all(),
             'nachweise' => Nachweis::with('projekt:id,name')->where('person_id', $person->id)->get()->map(fn ($n) => [
                 'art' => $n->art, 'projekt' => $n->projekt?->name, 'jahr' => $n->jahr, 'status' => $n->status(), 'unterzeichnet_am' => $n->unterzeichnet_am?->toIso8601String(),

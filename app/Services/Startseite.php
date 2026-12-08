@@ -69,7 +69,8 @@ class Startseite
         $aus = [];
         foreach (NachweisArt::cases() as $art) {
             $ok = $offen = $fehlt = 0;
-            foreach ($zeilen as $z) {
+            $noetig = array_filter($zeilen, fn ($z) => $z['person']->braucht($art));
+            foreach ($noetig as $z) {
                 $n = $z['stand'][$art->value];
                 match ($n?->status()) {
                     'unterschrieben' => $ok++,
@@ -77,7 +78,7 @@ class Startseite
                     default => $fehlt++,
                 };
             }
-            $aus[$art->value] = ['art' => $art, 'ok' => $ok, 'offen' => $offen, 'fehlt' => $fehlt, 'gesamt' => count($zeilen)];
+            $aus[$art->value] = ['art' => $art, 'ok' => $ok, 'offen' => $offen, 'fehlt' => $fehlt, 'gesamt' => count($noetig)];
         }
 
         return $aus;
@@ -129,7 +130,7 @@ class Startseite
                 }
             }
             if ($u->can('vor_ort_unterschreiben') && $p) {
-                $ohne = collect(app(NachweisService::class)->matrix($p, (int) now()->year))->filter(fn ($zl) => ($zl['stand']['sicherheit']?->status()) !== 'unterschrieben')->count();
+                $ohne = collect(app(NachweisService::class)->matrix($p, (int) now()->year))->filter(fn ($zl) => $zl['person']->mitwirkung && ($zl['stand']['sicherheit']?->status()) !== 'unterschrieben')->count();
                 $z[] = $zeile('Vor Ort unterschreiben lassen', $ohne, $ohne ? 'info' : 'ok', route('nachweise.uebersicht'), 'Beteiligte ohne Sicherheitsunterweisung dieses Jahr, Knopf „Vor Ort“ bei der Person');
             }
             $alt = Nachweis::whereNull('unterzeichnet_am')->whereNotNull('gesendet_am')->where('gesendet_am', '<', now()->subDays(7))->where('gueltig_bis', '>', now())->count();
