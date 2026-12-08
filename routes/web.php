@@ -56,6 +56,7 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::get('/belege/{beleg}', [BelegController::class, 'show'])->name('belege.show');
     Route::get('/belege/{beleg}/datei', [BelegController::class, 'datei'])->name('belege.datei');
     Route::get('/belege/{beleg}/lesekopie', [BelegController::class, 'lesekopie'])->name('belege.lesekopie');
+    Route::put('/belege/{beleg}', [BelegController::class, 'aendern'])->name('belege.aendern');
     Route::patch('/belege/{beleg}/status', [BelegController::class, 'status'])->name('belege.status');
     Route::post('/belege/{beleg}/storno', [BelegController::class, 'storno'])->name('belege.storno');
     Route::get('/kuendigungen', [KuendigungController::class, 'index'])->name('kuendigungen.index');
@@ -117,6 +118,12 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::post('/projekte/{projekt}/bereiche', [ProjektController::class, 'bereichAnlegen'])->name('bereiche.anlegen');
     Route::patch('/bereiche/{bereich}/verantwortlich', [ProjektController::class, 'verantwortlich'])->name('bereiche.verantwortlich');
     Route::post('/bereiche/{bereich}/aufgaben', [ProjektController::class, 'aufgabeAnlegen'])->name('aufgaben.anlegen');
+    Route::put('/aufgaben/{aufgabe}', [ProjektController::class, 'aufgabeAendern'])->name('aufgaben.aendern');
+    Route::delete('/aufgaben/{aufgabe}', [ProjektController::class, 'aufgabeLoeschen'])->name('aufgaben.loeschen');
+    Route::put('/vorlage/bereiche/{bereich}', [VorlageController::class, 'bereichAendern'])->name('vorlage.bereich.aendern');
+    Route::delete('/vorlage/bereiche/{bereich}', [VorlageController::class, 'bereichLoeschen'])->name('vorlage.bereich.loeschen');
+    Route::put('/vorlage/aufgaben/{aufgabe}', [VorlageController::class, 'aufgabeAendern'])->name('vorlage.aufgabe.aendern');
+    Route::delete('/vorlage/aufgaben/{aufgabe}', [VorlageController::class, 'aufgabeLoeschen'])->name('vorlage.aufgabe.loeschen');
     Route::patch('/aufgaben/{aufgabe}/erledigt', [ProjektController::class, 'erledigt'])->name('aufgaben.erledigt');
 
     Route::post('/reihen', [VorlageController::class, 'reiheAnlegen'])->name('reihen.anlegen');

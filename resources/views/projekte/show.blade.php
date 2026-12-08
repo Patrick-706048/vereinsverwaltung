@@ -39,6 +39,7 @@
     @else <input type="checkbox" disabled {{ $a->erledigt() ? 'checked' : '' }}> @endif
     <span class="t">{{ $a->titel }}@if($a->faelligkeit())<br><span class="hint">fällig {{ $a->faelligkeit()->format('d.m.Y') }} ({{ abs($a->tage_vor_termin) }} Tage {{ $a->tage_vor_termin >= 0 ? 'vorher' : 'nachher' }})</span>@endif</span>
     <span class="pill {{ $klasse }}">{{ ['erledigt'=>'erledigt','bald'=>'bald fällig','ueberfaellig'=>'überfällig','offen'=>'offen'][$a->status()] }}</span></div>
+   @can('projekt-pflegen', $projekt)<x-aufgabe-aendern :aufgabe="$a" :aendern="route('aufgaben.aendern', $a)" :loeschen="route('aufgaben.loeschen', $a)" />@endcan
   @endforeach
   @can('projekt-pflegen', $projekt)
   <form method="post" action="{{ route('aufgaben.anlegen', $bereich) }}" class="row">@csrf

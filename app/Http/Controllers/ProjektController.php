@@ -104,6 +104,22 @@ class ProjektController extends Controller
         return back();
     }
 
+    public function aufgabeAendern(Request $request, Aufgabe $aufgabe): RedirectResponse
+    {
+        Gate::authorize('projekt-pflegen', $aufgabe->bereich->projekt);
+        $aufgabe->update($request->validate(['titel' => ['required', 'string', 'max:200'], 'tage_vor_termin' => ['nullable', 'integer', 'between:-3650,3650']]));
+
+        return back()->with('hinweis', 'Aufgabe gespeichert.');
+    }
+
+    public function aufgabeLoeschen(Aufgabe $aufgabe): RedirectResponse
+    {
+        Gate::authorize('projekt-pflegen', $aufgabe->bereich->projekt);
+        $aufgabe->delete();
+
+        return back()->with('hinweis', 'Aufgabe entfernt.');
+    }
+
     /** Abhaken darf, wer Aufgaben bearbeiten darf und für den Bereich verantwortlich ist, oder alles verwalten darf. */
     public function erledigt(Request $request, Aufgabe $aufgabe): RedirectResponse
     {

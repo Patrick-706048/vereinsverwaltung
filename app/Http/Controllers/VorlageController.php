@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Projektreihe;
+use App\Models\VorlageAufgabe;
 use App\Models\VorlageBereich;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,39 @@ class VorlageController extends Controller
         $reihe->vorlageBereiche()->create($request->validate(['name' => ['required', 'string', 'max:120']]));
 
         return back();
+    }
+
+    public function bereichAendern(Request $request, VorlageBereich $bereich): RedirectResponse
+    {
+        Gate::authorize('projekte_verwalten');
+        $bereich->update($request->validate(['name' => ['required', 'string', 'max:120']]));
+
+        return back()->with('hinweis', 'Gespeichert.');
+    }
+
+    public function bereichLoeschen(VorlageBereich $bereich): RedirectResponse
+    {
+        Gate::authorize('projekte_verwalten');
+        $bereich->aufgaben()->delete();
+        $bereich->delete();
+
+        return back()->with('hinweis', 'Bereich aus der Vorlage entfernt. Bestehende Projekte bleiben unverändert.');
+    }
+
+    public function aufgabeAendern(Request $request, VorlageAufgabe $aufgabe): RedirectResponse
+    {
+        Gate::authorize('projekte_verwalten');
+        $aufgabe->update($request->validate(['titel' => ['required', 'string', 'max:200'], 'tage_vor_termin' => ['nullable', 'integer', 'between:-3650,3650']]));
+
+        return back()->with('hinweis', 'Gespeichert.');
+    }
+
+    public function aufgabeLoeschen(VorlageAufgabe $aufgabe): RedirectResponse
+    {
+        Gate::authorize('projekte_verwalten');
+        $aufgabe->delete();
+
+        return back()->with('hinweis', 'Aufgabe aus der Vorlage entfernt.');
     }
 
     public function aufgabeAnlegen(Request $request, VorlageBereich $bereich): RedirectResponse

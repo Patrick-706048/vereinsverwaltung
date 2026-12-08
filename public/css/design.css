@@ -95,3 +95,9 @@ body { overflow-x:hidden; }
 
 /* Eingabezeilen: Textfeld bleibt auch am Handy benutzbar */
 .row input.t { flex:2 1 220px; min-width:200px; }
+
+/* Eingeklappte Bearbeitung */
+details > summary { cursor:pointer; }
+details.aendern > summary { color:var(--dim); font-size:13px; }
+details.aendern[open] { flex:1 0 100%; }
+details.card > summary { font-weight:700; padding:2px 0; }

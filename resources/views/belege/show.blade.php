@@ -16,6 +16,20 @@
  @if($b->lesekopie_pfad)<div class="row"><span class="t dim">Lesbare Kopie</span><a class="btn" href="{{ route('belege.lesekopie', $b) }}">{{ $b->lesekopie_name }}</a></div><div class="hint">SHA-256: {{ $b->lesekopie_sha256 }}</div>@endif
  @if($b->storniert_am)<p class="bad">Storniert am {{ $b->storniert_am->format('d.m.Y') }}: {{ $b->storno_grund }}</p>@endif
 </div>
+@if($aenderbar)
+<details class="card" @if($errors->has('betrag') || $errors->has('titel')) open @endif><summary>Angaben korrigieren</summary>
+ <form method="post" action="{{ route('belege.aendern', $b) }}">@csrf @method('PUT')
+  <label class="f" for="bt">Zweck</label><input id="bt" name="titel" type="text" value="{{ old('titel', $b->titel) }}" required>
+  <label class="f" for="bl">Lieferant</label><input id="bl" name="lieferant" type="text" value="{{ old('lieferant', $b->lieferant) }}">
+  <label class="f" for="bp">Projekt</label><select id="bp" name="projekt_id"><option value="">ohne Projekt</option>@foreach($projekte as $pr)<option value="{{ $pr->id }}" @selected($b->projekt_id === $pr->id)>{{ $pr->name }}</option>@endforeach</select>
+  @if($betragAenderbar)
+   <label class="f" for="bb">Betrag in Euro</label><input id="bb" name="betrag" type="text" inputmode="decimal" value="{{ old('betrag', number_format($b->betrag_cent / 100, 2, ',', '')) }}">
+   <label class="f" for="bd">Rechnungsdatum</label><input id="bd" name="rechnungsdatum" type="date" value="{{ old('rechnungsdatum', $b->rechnungsdatum->toDateString()) }}">
+  @else<p class="hint">Betrag und Datum bleiben fest (schon bezahlt oder E-Rechnung). Bei Fehlern stornieren und neu hochladen.</p>@endif
+  @foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
+  <p><button>Speichern</button></p></form>
+ <p class="hint">Jede Änderung steht unten im Verlauf. Die Datei selbst bleibt unverändert.</p></details>
+@endif
 @if($b->e_rechnung && $b->rechnungsdetails)
  @php($d = $b->rechnungsdetails)
  <div class="card"><h3>Inhalt der E-Rechnung</h3><p class="hint">Aus dem Original gelesen. Maßgeblich bleibt die XML-Datei.</p>

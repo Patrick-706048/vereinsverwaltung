@@ -154,14 +154,62 @@ class BelegController extends Controller
         ]);
         self::protokollieren($beleg, $request->user(), 'hochgeladen', ['status' => $status->value, 'e_rechnung' => $e !== [], 'mit_lesekopie' => $lese !== null]);
 
-        return redirect()->route('belege.show', $beleg)->with('hinweis', $e !== [] ? 'Beleg gespeichert, Angaben aus der E-Rechnung übernommen.' : 'Beleg gespeichert.');
+        $doppelt = Beleg::where('datei_sha256', $beleg->datei_sha256)->whereKeyNot($beleg->id)->whereNull('storniert_am')->exists();
+
+        return redirect()->route('belege.show', $beleg)->with('hinweis', ($e !== [] ? 'Beleg gespeichert, Angaben aus der E-Rechnung übernommen.' : 'Beleg gespeichert.')
+            .($doppelt ? ' Achtung: Dieselbe Datei wurde schon einmal hochgeladen. Bitte prüfen, ob der Beleg doppelt ist.' : ''));
     }
 
     public function show(Request $request, Beleg $beleg)
     {
         $this->laden($request, $beleg);
 
-        return view('belege.show', ['b' => $beleg->load('einreicher', 'projekt', 'protokoll.user'), 'kasse' => $this->kasse($request)]);
+        return view('belege.show', ['b' => $beleg->load('einreicher', 'projekt', 'protokoll.user'), 'kasse' => $this->kasse($request),
+            'aenderbar' => self::darfAendern($beleg, $request->user()), 'betragAenderbar' => self::betragAenderbar($beleg),
+            'projekte' => Projekt::when(! $request->user()->can('belege_erfassen') && ! $this->kasse($request), fn ($q) => $q->where(fn ($w) => $w->where('leitung_user_id', $request->user()->id)->orWhere('id', $beleg->projekt_id)))->orderByDesc('termin')->get(['id', 'name'])]);
+    }
+
+    /** Wer darf korrigieren? Die Kasse immer, Einreichende nur, solange noch nicht bezahlt oder erstattet ist. */
+    public static function darfAendern(Beleg $beleg, User $user): bool
+    {
+        return ! $beleg->storniert_am && ($user->can('belege_erstatten')
+            || ($beleg->eingereicht_von_user_id === $user->id && in_array($beleg->status, ['unbezahlt', 'privat_gezahlt'], true)));
+    }
+
+    /** Betrag und Datum bleiben fest, sobald Geld geflossen ist oder eine E-Rechnung maßgeblich ist. */
+    public static function betragAenderbar(Beleg $beleg): bool
+    {
+        return ! $beleg->e_rechnung && in_array($beleg->status, ['unbezahlt', 'privat_gezahlt'], true);
+    }
+
+    public function aendern(Request $request, Beleg $beleg): RedirectResponse
+    {
+        $this->laden($request, $beleg);
+        abort_unless(self::darfAendern($beleg, $request->user()), 403);
+        $d = $request->validate(['titel' => ['required', 'string', 'max:200'], 'lieferant' => ['nullable', 'string', 'max:200'],
+            'projekt_id' => ['nullable', 'exists:projekte,id'], 'betrag' => ['nullable', 'string', 'max:20'], 'rechnungsdatum' => ['nullable', 'date']]);
+        $neu = ['titel' => $d['titel'], 'lieferant' => $d['lieferant'] ?? null, 'projekt_id' => isset($d['projekt_id']) ? (int) $d['projekt_id'] : null];
+        if (self::betragAenderbar($beleg)) {
+            if (! empty($d['betrag'])) {
+                $neu['betrag_cent'] = self::betragZuCent($d['betrag'])
+                    ?? throw \Illuminate\Validation\ValidationException::withMessages(['betrag' => 'Bitte einen gültigen Betrag eintragen, z. B. 42,90.']);
+            }
+            if (! empty($d['rechnungsdatum'])) {
+                $neu['rechnungsdatum'] = $d['rechnungsdatum'];
+            }
+        }
+        $beleg->fill($neu);
+        $aenderungen = [];
+        foreach (array_keys($beleg->getDirty()) as $feld) {
+            $vorher = $beleg->getOriginal($feld);
+            $aenderungen[$feld] = $vorher instanceof \DateTimeInterface ? $vorher->format('Y-m-d') : $vorher;
+        }
+        if ($aenderungen) {
+            $beleg->save();
+            self::protokollieren($beleg, $request->user(), 'geaendert', ['vorher' => $aenderungen]);
+        }
+
+        return back()->with('hinweis', 'Beleg gespeichert.');
     }
 
     public function datei(Request $request, Beleg $beleg)
