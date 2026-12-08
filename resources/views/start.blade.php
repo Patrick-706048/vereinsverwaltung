@@ -60,12 +60,12 @@
    @endforelse
   </div>
   @if($stand && $stand['naechste']->isNotEmpty())
-   <div class="card einklappbar"><header><h3>Als Nächstes im Projekt</h3><a class="btn" href="{{ route('projekte.show', $projekt) }}">Alle</a></header>
+   <details class="card"><summary>Als Nächstes im Projekt</summary>
     @foreach($stand['naechste'] as $a)
      <div class="row kompakt"><span class="t">{{ $a->titel }}<br><span class="hint">{{ $a->bereich->name }}{{ $a->bereich->verantwortlich ? ' · '.$a->bereich->verantwortlich->name : ' · ohne Verantwortliche' }}</span></span>
       @if($a->faelligkeit())<span class="dim">{{ $a->faelligkeit()->format('d.m.') }}</span>@endif
       <span class="pill {{ ['bald'=>'warn','ueberfaellig'=>'bad','offen'=>'info'][$a->status()] ?? 'info' }}">{{ ['bald'=>'bald','ueberfaellig'=>'überfällig','offen'=>'offen'][$a->status()] ?? '' }}</span></div>
-    @endforeach</div>
+    @endforeach<p><a class="btn" href="{{ route('projekte.show', $projekt) }}">Zum Projekt</a></p></details>
   @endif
  </div>
  <div>
@@ -86,15 +86,14 @@
     <p class="dim" style="margin:0">@foreach($ruhig as $r)<span class="pill ok" style="margin:2px 4px 2px 0;display:inline-block">✓ {{ $r }}: nichts offen</span>@endforeach</p></div>
   @endif
   @if($stand && $stand['bereiche']->isNotEmpty())
-   <div class="card einklappbar"><header><h3>Bereiche im Projekt</h3></header>
+   <details class="card"><summary>Bereiche im Projekt</summary>
     @foreach($stand['bereiche'] as $b)
      @php($pb = $b['gesamt'] ? round($b['erledigt'] / $b['gesamt'] * 100) : 0)
      <div class="row"><span class="t">{{ $b['bereich']->name }}<br><span class="hint">{{ $b['bereich']->verantwortlich?->name ?? 'ohne Verantwortliche' }}</span></span>
       <span style="min-width:90px"><span class="dim">{{ $b['erledigt'] }}/{{ $b['gesamt'] }}</span><div class="bar"><i style="width:{{ $pb }}%"></i></div></span>
       @if($b['ueberfaellig'])<span class="pill bad">{{ $b['ueberfaellig'] }}</span>@endif</div>
-    @endforeach</div>
+    @endforeach</details>
   @endif
  </div>
 </div>
-<script>document.querySelectorAll('.einklappbar').forEach(function(k){var h=k.querySelector('header');h.style.cursor='pointer';if(window.innerWidth<760){k.classList.add('zu')}h.onclick=function(e){if(e.target.closest('a'))return;k.classList.toggle('zu')}});</script>
 @endsection

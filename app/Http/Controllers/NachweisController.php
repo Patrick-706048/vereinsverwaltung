@@ -52,7 +52,7 @@ class NachweisController extends Controller
             return ['art' => $art, 'titel' => $titel, 'n' => $n, 'status' => $status, 'projekt' => $projekt, 'jahr' => $jahr,
                 'vorOrt' => $offen && $status !== 'unterschrieben' && $person->braucht($art)
                     && ($user->can('vor_ort_unterschreiben') || ($projekt && $user->leitet($projekt->id))),
-                'ansehen' => $n?->unterzeichnet_am && ($user->can('nachweise_senden') || (! $allgemein && $projekt))];
+                'ansehen' => $n?->unterzeichnet_am && ($user->can('nachweise_senden') || ($projekt && $user->leitet($projekt->id)))];
         };
         foreach ($jahre as $jahr) {
             // Projektleitung unterschreibt Jahresnachweise über ein eigenes Projekt dieses Jahres

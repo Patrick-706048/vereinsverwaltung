@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('titel', $person->name)
 @section('inhalt')
+<p class="hint">@if(session('vorort_projekt'))<a href="{{ route('projekte.show', session('vorort_projekt')) }}">‹ zum Projekt</a> @elsecan('mitglieder_verwalten')<a href="{{ route('personen.index') }}">‹ Personen</a> @else<a href="{{ route('start') }}">‹ Start</a>@endif</p>
 <h2>{{ $person->name }} @if($person->minderjaehrig())<span class="pill warn">minderjährig</span>@endif</h2>
 <x-hilfe k="person_nachweise" />
 @if(! $person->geburtsdatum)<p class="warn">Kein Geburtsdatum hinterlegt. Ist die Person minderjährig, muss es vor dem Unterschreiben eingetragen werden. @can('mitglieder_verwalten')<a href="{{ route('personen.bearbeiten', $person) }}">Jetzt eintragen</a>@else Bitte den Vorstand darum.@endcan</p>@endif
@@ -21,7 +22,9 @@
    @if($z['vorOrt'])<form method="post" action="{{ route('vorort.anlegen') }}">@csrf
      <input type="hidden" name="person_id" value="{{ $person->id }}"><input type="hidden" name="art" value="{{ $z['art']->value }}"><input type="hidden" name="vom_blatt" value="1">
      @if($z['projekt'])<input type="hidden" name="projekt_id" value="{{ $z['projekt']->id }}">@else<input type="hidden" name="jahr" value="{{ $z['jahr'] }}">@endif
-     <button class="primary">Vor Ort</button></form>@endif</div>
+     <button class="primary">Vor Ort</button></form>@endif
+   @if($z['ansehen'] && $z['n']->dokument_pfad)<a class="btn" href="{{ route('nachweise.dokument', $z['n']) }}">PDF</a>
+    @can('nachweise_senden')<form method="post" action="{{ route('nachweise.widerruf', $z['n']) }}" onsubmit="return confirm('{{ $z['n']->widerrufen_am ? 'Widerruf wieder aufheben?' : 'Widerruf für diese Erklärung eintragen?' }}')">@csrf @method('PATCH')<button>{{ $z['n']->widerrufen_am ? 'Widerruf aufheben' : 'Widerruf' }}</button></form>@endcan @endif</div>
  @endforeach
 </div>
 @endsection

@@ -5,13 +5,11 @@
 <x-hilfe k="belege" />
 <p class="row" style="border:0">
  @can('belege-neu')<a class="btn primary" href="{{ route('belege.neu') }}">Beleg hochladen</a>@endcan
- @can('belege_erstatten')<a class="btn" href="{{ route('belege.csv', ['jahr' => now()->year]) }}">Export {{ now()->year }} (CSV)</a><a class="btn" href="{{ route('belege.csv', ['jahr' => now()->year + 1]) }}">Export {{ now()->year + 1 }}</a><a class="btn" href="{{ route('belege.csv', ['jahr' => 'alle']) }}" title="Alle Jahre, einschließlich stornierter Belege">Export alle Jahre</a>@endcan
- <a class="btn" href="{{ route('belege.index') }}">alle</a>
- @foreach(\App\Enums\BelegStatus::cases() as $s)<a class="btn {{ $filter === $s->value ? 'primary' : '' }}" href="{{ route('belege.index', ['status' => $s->value]) }}">{{ $s->bezeichnung() }}</a>@endforeach</p>
+ @if($filter)<a class="btn" href="{{ route('belege.index') }}">Filter aufheben</a>@endif</p>
 <div class="grid">
  @foreach(\App\Enums\BelegStatus::cases() as $s)
-  <div class="card"><small class="dim">{{ strtoupper($s->bezeichnung()) }}</small><div class="big {{ $s->farbe() }}">{{ $zaehler[$s->value]->n ?? 0 }}</div>
-   <span class="dim">{{ number_format(($zaehler[$s->value]->summe ?? 0) / 100, 2, ',', '.') }} €</span></div>
+  <a class="card" href="{{ route('belege.index', ['status' => $s->value]) }}" style="color:inherit;text-decoration:none;{{ $filter === $s->value ? 'border-color:var(--blue)' : '' }}"><small class="dim">{{ strtoupper($s->bezeichnung()) }}</small><div class="big {{ $s->farbe() }}">{{ $zaehler[$s->value]->n ?? 0 }}</div>
+   <span class="dim">{{ number_format(($zaehler[$s->value]->summe ?? 0) / 100, 2, ',', '.') }} €</span></a>
  @endforeach
 </div>
 @if($zuErstatten->isNotEmpty())
@@ -27,4 +25,8 @@
    @if($b->storniert_am)<span class="pill bad">storniert</span>@else<span class="pill {{ $b->statusEnum()->farbe() }}">{{ $b->statusEnum()->bezeichnung() }}</span>@endif</div>
  @empty<p class="dim">Keine Belege.</p>@endforelse
 </div>
+@can('belege_erstatten')
+<form method="get" action="{{ route('belege.csv') }}" class="row" style="border:0"><span class="dim">Export für die Steuerberatung:</span>
+ <select name="jahr" style="width:auto">@foreach([now()->year, now()->year - 1, now()->year + 1] as $j)<option value="{{ $j }}">{{ $j }}</option>@endforeach<option value="alle">alle Jahre</option></select><button>CSV laden</button></form>
+@endcan
 @endsection

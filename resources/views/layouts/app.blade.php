@@ -13,9 +13,7 @@
   @if(auth()->user()->can('nachweise_senden') || auth()->user()->can('vor_ort_unterschreiben'))<a class="{{ request()->routeIs('nachweise.*') ? 'on' : '' }}" href="{{ route('nachweise.uebersicht') }}">Nachweise</a>@endif
   <a class="{{ request()->routeIs('protokolle.*') ? 'on' : '' }}" href="{{ route('protokolle.index') }}">Sitzungsprotokolle</a>
   <a class="{{ request()->routeIs('dokumente.*') ? 'on' : '' }}" href="{{ route('dokumente.index') }}">Dokumente</a>
-  @can('mitglieder_verwalten')<a class="{{ request()->routeIs('beitritte.*') ? 'on' : '' }}" href="{{ route('beitritte.index') }}">Beitritte</a>@endcan
-  @can('mitglieder_verwalten')<a class="{{ request()->routeIs('kuendigungen.*') ? 'on' : '' }}" href="{{ route('kuendigungen.index') }}">Kündigungen</a>@endcan
-  @can('mitglieder_verwalten')<a class="{{ request()->routeIs('personen.*') ? 'on' : '' }}" href="{{ route('personen.index') }}">Personen</a>@endcan
+  @can('mitglieder_verwalten')<a class="{{ request()->routeIs('personen.*', 'beitritte.*', 'kuendigungen.*') ? 'on' : '' }}" href="{{ route('personen.index') }}">Personen</a>@endcan
   @can('feedback_verwalten')<a class="{{ request()->routeIs('feedback.alle') ? 'on' : '' }}" href="{{ route('feedback.alle') }}">Rückmeldungen</a>@endcan
   @can('rechte_verwalten')<a class="{{ request()->routeIs('nutzer.*') ? 'on' : '' }}" href="{{ route('nutzer.index') }}">Nutzer</a>@endcan</nav>
  <span class="userbar"><a href="{{ route('hilfe') }}" class="dim">Hilfe</a>
