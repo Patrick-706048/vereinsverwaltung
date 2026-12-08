@@ -11,7 +11,7 @@ class Projekt extends Model
 {
     protected $table = 'projekte';
 
-    protected $fillable = ['projektreihe_id', 'name', 'termin', 'beschreibung'];
+    protected $fillable = ['projektreihe_id', 'name', 'termin', 'beschreibung', 'leitung_user_id'];
 
     protected function casts(): array
     {
@@ -21,6 +21,11 @@ class Projekt extends Model
     public function reihe(): BelongsTo
     {
         return $this->belongsTo(Projektreihe::class, 'projektreihe_id');
+    }
+
+    public function leitung(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'leitung_user_id');
     }
 
     public function bereiche(): HasMany

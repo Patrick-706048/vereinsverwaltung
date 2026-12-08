@@ -26,7 +26,7 @@
   <label class="f" for="b">Betrag in Euro, z. B. 42,90 *</label><input id="b" name="betrag" type="text" inputmode="decimal" value="{{ old('betrag') }}">@error('betrag')<div class="err">{{ $message }}</div>@enderror
   <label class="f" for="r">Rechnungsdatum *</label><input id="r" name="rechnungsdatum" type="date" value="{{ old('rechnungsdatum') }}">@error('rechnungsdatum')<div class="err">{{ $message }}</div>@enderror
   <label class="f" for="fa">Fällig am (optional)</label><input id="fa" name="faelligkeit" type="date" value="{{ old('faelligkeit') }}">
-  <label class="f" for="p">Projekt (optional)</label><select id="p" name="projekt_id"><option value="">keins</option>@foreach($projekte as $p)<option value="{{ $p->id }}" @selected((string) old('projekt_id') === (string) $p->id)>{{ $p->name }}</option>@endforeach</select>
+  <label class="f" for="p">Projekt{{ $nurEigene ? '' : ' (optional)' }}</label><select id="p" name="projekt_id">@unless($nurEigene)<option value="">keins</option> @endunless @foreach($projekte as $p)<option value="{{ $p->id }}" @selected((string) old('projekt_id') === (string) $p->id)>{{ $p->name }}</option>@endforeach</select>
   <label class="f" for="s">Wie ist die Rechnung bezahlt? *</label>
   <select id="s" name="status">@foreach(['unbezahlt' => 'noch unbezahlt', 'privat_gezahlt' => 'ich habe privat bezahlt (Erstattung nötig)', 'vom_verein_bezahlt' => 'vom Verein bezahlt'] as $k => $t)<option value="{{ $k }}" @selected(old('status', 'unbezahlt') === $k)>{{ $t }}</option>@endforeach</select>
   <p><button class="primary">Hochladen</button></p></form></div>

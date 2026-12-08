@@ -50,7 +50,7 @@
    @forelse($meine as $a)
     @php($st = $a->status())
     <div class="row kompakt">
-     @if(auth()->user()->can('projekte_verwalten') || auth()->user()->can('aufgaben_bearbeiten'))
+     @if(auth()->user()->can('projekt-pflegen', $a->bereich->projekt) || auth()->user()->can('aufgaben_bearbeiten'))
       <form method="post" action="{{ route('aufgaben.erledigt', $a) }}">@csrf @method('PATCH')<button title="Aufgabe als erledigt markieren" style="padding:5px 10px;font-size:13px">Erledigt</button></form>@endif
      <span class="t">{{ $a->titel }}<br><span class="hint">{{ $a->bereich->name }} · <a href="{{ route('projekte.show', $a->bereich->projekt) }}">{{ $a->bereich->projekt->name }}</a></span></span>
      @if($a->faelligkeit())<span class="dim">{{ $a->faelligkeit()->format('d.m.') }}</span>@endif

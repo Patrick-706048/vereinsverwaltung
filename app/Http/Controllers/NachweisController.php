@@ -31,7 +31,7 @@ class NachweisController extends Controller
 
     public function senden(Request $request, Projekt $projekt, NachweisService $dienst): RedirectResponse
     {
-        Gate::authorize('nachweise_senden');
+        Gate::authorize('projekt-nachweise-senden', $projekt);
         $d = $request->validate(['art' => ['required', Rule::enum(NachweisArt::class)], 'personen' => ['array'], 'personen.*' => ['integer']]);
         $art = NachweisArt::from($d['art']);
         $ids = $d['personen'] ?? $projekt->beteiligte()->pluck('personen.id')->all();
@@ -56,10 +56,24 @@ class NachweisController extends Controller
         return back()->with('hinweis', $text);
     }
 
+    /** Projektleitung: nur Nachweise des eigenen Projekts, Jahresnachweise nur für dessen Beteiligte. */
+    private function darfBeiNachweis(Nachweis $n, string $funktion): bool
+    {
+        $user = request()->user();
+        if ($user->can($funktion)) {
+            return true;
+        }
+
+        return $n->projekt_id !== null ? $user->leitet($n->projekt_id) : $user->leitetProjektMit($n->person_id) !== null;
+    }
+
     public function vorOrtAnlegen(Request $request, NachweisService $dienst): RedirectResponse
     {
-        Gate::authorize('vor_ort_unterschreiben');
         $d = $request->validate(['person_id' => ['required', 'exists:personen,id'], 'art' => ['required', Rule::enum(NachweisArt::class)], 'projekt_id' => ['nullable', 'exists:projekte,id']]);
+        if (! $request->user()->can('vor_ort_unterschreiben')) {
+            $projekt = Projekt::find($d['projekt_id'] ?? null);
+            abort_unless($projekt && $request->user()->leitet($projekt->id) && $projekt->beteiligte()->whereKey($d['person_id'])->exists(), 403);
+        }
         try {
             $n = $dienst->fuerVorOrt(Person::findOrFail($d['person_id']), NachweisArt::from($d['art']), isset($d['projekt_id']) ? Projekt::find($d['projekt_id']) : null);
         } catch (RuntimeException $e) {
@@ -71,7 +85,7 @@ class NachweisController extends Controller
 
     public function vorOrtFormular(Nachweis $nachweis)
     {
-        Gate::authorize('vor_ort_unterschreiben');
+        abort_unless($this->darfBeiNachweis($nachweis, 'vor_ort_unterschreiben'), 403);
         abort_unless($nachweis->status() === 'offen', 410);
 
         return view('unterschrift.formular', ['n' => $nachweis->load('person', 'projekt', 'text'), 'aktion' => route('vorort.absenden', $nachweis)]);
@@ -79,7 +93,7 @@ class NachweisController extends Controller
 
     public function vorOrtAbsenden(Request $request, Nachweis $nachweis, NachweisService $dienst)
     {
-        Gate::authorize('vor_ort_unterschreiben');
+        abort_unless($this->darfBeiNachweis($nachweis, 'vor_ort_unterschreiben'), 403);
         $d = $request->validate(UnterschriftController::regeln());
         if ($nachweis->person->minderjaehrig() && ! $request->boolean('sorgeberechtigt')) {
             return back()->withErrors(['sorgeberechtigt' => 'Bei Minderjährigen unterschreibt eine sorgeberechtigte Person.'])->withInput();
@@ -91,12 +105,15 @@ class NachweisController extends Controller
             return back()->withErrors(['unterschrift' => $e->getMessage()])->withInput();
         }
 
-        return redirect()->route('nachweise.uebersicht')->with('hinweis', 'Unterschrift von '.$nachweis->person->name.' gespeichert.');
+        $ziel = $request->user()->can('vor_ort_unterschreiben') ? route('nachweise.uebersicht')
+            : route('projekte.show', $nachweis->projekt_id ?? $request->user()->leitetProjektMit($nachweis->person_id)->id);
+
+        return redirect($ziel)->with('hinweis', 'Unterschrift von '.$nachweis->person->name.' gespeichert.');
     }
 
     public function dokument(Nachweis $nachweis)
     {
-        Gate::authorize('nachweise_senden');
+        abort_unless($this->darfBeiNachweis($nachweis, 'nachweise_senden'), 403);
         abort_unless($nachweis->dokument_pfad && Storage::disk('local')->exists($nachweis->dokument_pfad), 404);
 
         return Storage::disk('local')->download($nachweis->dokument_pfad, Str::slug($nachweis->person->name).'-'.$nachweis->art.'.pdf');

@@ -20,7 +20,7 @@ class BelegController extends Controller
 {
     private function pruefen(): void
     {
-        abort_unless(Gate::any(['belege_erfassen', 'belege_erstatten']), 403);
+        Gate::authorize('belege-sehen');
     }
 
     private function kasse(Request $request): bool
@@ -28,16 +28,17 @@ class BelegController extends Controller
         return $request->user()->can('belege_erstatten');
     }
 
-    /** Die Kasse sieht alle Belege, andere nur die eigenen. */
+    /** Die Kasse sieht alle Belege, andere die eigenen und als Projektleitung die ihrer Projekte. */
     private function sichtbar(Request $request): Builder
     {
-        return Beleg::query()->when(! $this->kasse($request), fn ($q) => $q->where('eingereicht_von_user_id', $request->user()->id));
+        return Beleg::query()->when(! $this->kasse($request), fn ($q) => $q->where(fn ($w) => $w->where('eingereicht_von_user_id', $request->user()->id)
+            ->orWhereIn('projekt_id', $request->user()->geleiteteProjektIds())));
     }
 
     private function laden(Request $request, Beleg $beleg): Beleg
     {
         $this->pruefen();
-        abort_unless($this->kasse($request) || $beleg->eingereicht_von_user_id === $request->user()->id, 403);
+        abort_unless($this->kasse($request) || $beleg->eingereicht_von_user_id === $request->user()->id || $request->user()->leitet($beleg->projekt_id), 403);
 
         return $beleg;
     }
@@ -74,16 +75,20 @@ class BelegController extends Controller
             'zaehler' => $this->sichtbar($request)->whereNull('storniert_am')->selectRaw('status, count(*) as n, sum(betrag_cent) as summe')->groupBy('status')->get()->keyBy('status')]);
     }
 
-    public function neu()
+    public function neu(Request $request)
     {
-        Gate::authorize('belege_erfassen');
+        Gate::authorize('belege-neu');
+        $nurEigene = ! $request->user()->can('belege_erfassen'); // Projektleitung ohne allgemeines Belegrecht
 
-        return view('belege.neu', ['projekte' => Projekt::orderByDesc('termin')->get(['id', 'name'])]);
+        return view('belege.neu', ['nurEigene' => $nurEigene, 'projekte' => Projekt::when($nurEigene, fn ($q) => $q->where('leitung_user_id', $request->user()->id))->orderByDesc('termin')->get(['id', 'name'])]);
     }
 
     public function speichern(Request $request, ERechnung $erechnung): RedirectResponse
     {
-        Gate::authorize('belege_erfassen');
+        Gate::authorize('belege-neu');
+        if (! $request->user()->can('belege_erfassen')) {
+            abort_unless($request->user()->leitet($request->integer('projekt_id') ?: null), 403);
+        }
         $request->validate([
             'datei' => ['required'],
             'status' => ['required', Rule::in(['unbezahlt', 'privat_gezahlt', 'vom_verein_bezahlt'])],
@@ -180,6 +185,8 @@ class BelegController extends Controller
         $this->laden($request, $beleg);
         $aktion = $request->validate(['aktion' => ['required', Rule::in(['privat_gezahlt', 'vom_verein_bezahlt', 'erstattet'])]])['aktion'];
         $user = $request->user();
+        // Ansehen als Projektleitung reicht nicht, um am Status fremder Belege etwas zu ändern.
+        abort_unless($this->kasse($request) || $beleg->eingereicht_von_user_id === $user->id, 403);
         if ($beleg->storniert_am) {
             return back()->withErrors(['aktion' => 'Dieser Beleg ist storniert.']);
         }

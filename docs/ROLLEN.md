@@ -15,3 +15,10 @@ Hinweise:
 - **Erstatten** ist bewusst nicht beim Vorstand, sondern bei der Kasse. Eigene Auslagen erstattet immer eine andere Person (Vier-Augen-Prinzip).
 - Mindestens eine Person muss die Rechte verwalten können.
 - Die Kassenprüfer sind ein Organ des Vereins. Eine eigene Vorlage gibt es noch nicht (Idee: nur lesen, Export der Belege). Offene Frage an den Vorstand.
+
+## Projektleitung (je Projekt)
+Keine Rolle im Verein, sondern eine Einstellung am Projekt: Wer „Projekte verwalten“ darf, wählt dort eine Person mit Zugang.
+Sie darf nur in diesem Projekt Termin, Details, Bereiche, Aufgaben und Beteiligte pflegen, Nachweise versenden, vor Ort unterschreiben lassen,
+Stand und Dokumente der Beteiligten ansehen, Belege des Projekts ansehen und eigene dafür erfassen.
+Nicht dazu gehören: bezahlen, erstatten, stornieren, Widerruf eintragen, Texte, Personendaten verwalten, Rechte vergeben, die Leitung bestimmen.
+Zu beachten: Wer „Projekte verwalten“ darf, kann sich selbst zur Leitung machen und erhält damit diese Rechte für das Projekt.

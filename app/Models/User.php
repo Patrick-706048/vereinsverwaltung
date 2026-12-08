@@ -42,6 +42,24 @@ class User extends Authenticatable
         return in_array($funktion->value, $this->funktionen ?? [], true);
     }
 
+    /** Projektleitung: gilt nur für das jeweilige Projekt und ersetzt dort die allgemeinen Funktionen. */
+    public function leitet(?int $projektId): bool
+    {
+        return $projektId !== null && Projekt::whereKey($projektId)->where('leitung_user_id', $this->id)->exists();
+    }
+
+    /** @return array<int, int> */
+    public function geleiteteProjektIds(): array
+    {
+        return Projekt::where('leitung_user_id', $this->id)->pluck('id')->all();
+    }
+
+    /** Leitet die Person ein Projekt, an dem diese Person beteiligt ist? */
+    public function leitetProjektMit(int $personId): ?Projekt
+    {
+        return Projekt::where('leitung_user_id', $this->id)->whereHas('beteiligte', fn ($q) => $q->whereKey($personId))->orderByDesc('termin')->first();
+    }
+
     /** Mindestens eine Person muss die Rechte verwalten können: letzte Person nicht abwählen. */
     public static function letzteRechteverwaltung(self $user): bool
     {

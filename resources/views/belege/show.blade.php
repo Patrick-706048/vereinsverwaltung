@@ -30,7 +30,7 @@
   @if(! empty($d['verwendungszweck']))<div class="row"><span class="t dim">Zahlungsreferenz</span><span>{{ $d['verwendungszweck'] }}</span></div>@endif
  </div>
 @endif
-@unless($b->storniert_am)
+@if(! $b->storniert_am && ($kasse || $b->eingereicht_von_user_id === auth()->id()))
 <div class="card"><h3>Status ändern</h3>
  <x-hilfe k="belege_show" />
  <div class="row" style="border:0">
@@ -52,7 +52,7 @@
  <form method="post" action="{{ route('belege.storno', $b) }}" class="row" onsubmit="return confirm('Beleg wirklich stornieren? Er bleibt zur Nachvollziehbarkeit sichtbar, kann aber nicht mehr bezahlt oder erstattet werden.')">@csrf<input class="t" name="grund" type="text" placeholder="Grund für die Stornierung" required><button>Stornieren</button></form>
  @endif
 </div>
-@endunless
+@endif
 <div class="card"><h3>Verlauf</h3>
  @foreach($b->protokoll as $p)
   <div class="row"><span class="dim">{{ $p->created_at->format('d.m.Y H:i') }}</span><span class="t">{{ $p->beschreibung() }}</span><span class="dim">{{ $p->user?->name }}</span></div>

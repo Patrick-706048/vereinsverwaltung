@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\Funktion;
+use App\Models\Projekt;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -31,5 +32,11 @@ class AppServiceProvider extends ServiceProvider
         foreach (Funktion::cases() as $funktion) {
             Gate::define($funktion->value, fn (User $user) => $user->darf($funktion));
         }
+        // Rechte, die entweder allgemein gelten oder über die Projektleitung für genau ein Projekt.
+        foreach (['projekt-pflegen' => Funktion::ProjekteVerwalten, 'projekt-nachweise-senden' => Funktion::NachweiseSenden, 'projekt-vor-ort' => Funktion::VorOrtUnterschreiben] as $name => $funktion) {
+            Gate::define($name, fn (User $user, Projekt $projekt) => $user->darf($funktion) || $user->leitet($projekt->id));
+        }
+        Gate::define('belege-sehen', fn (User $user) => $user->darf(Funktion::BelegeErfassen) || $user->darf(Funktion::BelegeErstatten) || $user->geleiteteProjektIds() !== []);
+        Gate::define('belege-neu', fn (User $user) => $user->darf(Funktion::BelegeErfassen) || $user->geleiteteProjektIds() !== []);
     }
 }

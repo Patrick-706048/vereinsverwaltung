@@ -4,7 +4,7 @@
 <h2>Belege</h2>
 <x-hilfe k="belege" />
 <p class="row" style="border:0">
- @can('belege_erfassen')<a class="btn primary" href="{{ route('belege.neu') }}">Beleg hochladen</a>@endcan
+ @can('belege-neu')<a class="btn primary" href="{{ route('belege.neu') }}">Beleg hochladen</a>@endcan
  @can('belege_erstatten')<a class="btn" href="{{ route('belege.csv', ['jahr' => now()->year]) }}">Export {{ now()->year }} (CSV)</a><a class="btn" href="{{ route('belege.csv', ['jahr' => now()->year + 1]) }}">Export {{ now()->year + 1 }}</a><a class="btn" href="{{ route('belege.csv', ['jahr' => 'alle']) }}" title="Alle Jahre, einschließlich stornierter Belege">Export alle Jahre</a>@endcan
  <a class="btn" href="{{ route('belege.index') }}">alle</a>
  @foreach(\App\Enums\BelegStatus::cases() as $s)<a class="btn {{ $filter === $s->value ? 'primary' : '' }}" href="{{ route('belege.index', ['status' => $s->value]) }}">{{ $s->bezeichnung() }}</a>@endforeach</p>

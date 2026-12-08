@@ -9,7 +9,7 @@
 
  <nav><a class="{{ request()->routeIs('start') ? 'on' : '' }}" href="{{ route('start') }}">Start</a>
   <a class="{{ request()->routeIs('projekte.*') ? 'on' : '' }}" href="{{ route('projekte.index') }}">Projekte</a>
-  @if(auth()->user()->can('belege_erfassen') || auth()->user()->can('belege_erstatten'))<a class="{{ request()->routeIs('belege.*') ? 'on' : '' }}" href="{{ route('belege.index') }}">Belege</a>@endif
+  @can('belege-sehen')<a class="{{ request()->routeIs('belege.*') ? 'on' : '' }}" href="{{ route('belege.index') }}">Belege</a>@endcan
   @if(auth()->user()->can('nachweise_senden') || auth()->user()->can('vor_ort_unterschreiben'))<a class="{{ request()->routeIs('nachweise.*') ? 'on' : '' }}" href="{{ route('nachweise.uebersicht') }}">Nachweise</a>@endif
   <a class="{{ request()->routeIs('protokolle.*') ? 'on' : '' }}" href="{{ route('protokolle.index') }}">Protokolle</a>
   @can('mitglieder_verwalten')<a class="{{ request()->routeIs('beitritte.*') ? 'on' : '' }}" href="{{ route('beitritte.index') }}">Beitritte</a>@endcan

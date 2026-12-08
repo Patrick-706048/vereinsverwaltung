@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class ProjektController extends Controller
 {
@@ -46,13 +47,23 @@ class ProjektController extends Controller
             'erledigt' => $aufgaben->filter->erledigt()->count(),
             'nutzer' => User::orderBy('name')->get(['id', 'name']),
             'personen' => \App\Models\Person::orderBy('name')->get(['id', 'name']),
-            'matrix' => Gate::any(['nachweise_senden', 'vor_ort_unterschreiben']) ? app(\App\Services\NachweisService::class)->matrix($projekt, (int) now()->year) : null,
+            'matrix' => Gate::any(['projekt-nachweise-senden', 'projekt-vor-ort'], $projekt) ? app(\App\Services\NachweisService::class)->matrix($projekt, (int) now()->year) : null,
         ]);
+    }
+
+    /** Die Leitung bestimmt nur, wer Projekte allgemein verwaltet, nie die Leitung selbst. */
+    public function leitung(Request $request, Projekt $projekt): RedirectResponse
+    {
+        Gate::authorize('projekte_verwalten');
+        $d = $request->validate(['leitung_user_id' => ['nullable', Rule::exists('users', 'id')->where('aktiv', true)]]);
+        $projekt->update(['leitung_user_id' => $d['leitung_user_id'] ?? null]);
+
+        return back()->with('hinweis', 'Projektleitung gespeichert.');
     }
 
     public function termin(Request $request, Projekt $projekt): RedirectResponse
     {
-        Gate::authorize('projekte_verwalten');
+        Gate::authorize('projekt-pflegen', $projekt);
         $projekt->update($request->validate(['termin' => ['required', 'date']]));
 
         return back()->with('hinweis', 'Termin gespeichert, die Fälligkeiten wurden neu berechnet.');
@@ -60,7 +71,7 @@ class ProjektController extends Controller
 
     public function details(Request $request, Projekt $projekt): RedirectResponse
     {
-        Gate::authorize('projekte_verwalten');
+        Gate::authorize('projekt-pflegen', $projekt);
         $projekt->update($request->validate(['beschreibung' => ['nullable', 'string', 'max:500']]));
 
         return back()->with('hinweis', 'Details gespeichert.');
@@ -68,7 +79,7 @@ class ProjektController extends Controller
 
     public function bereichAnlegen(Request $request, Projekt $projekt): RedirectResponse
     {
-        Gate::authorize('projekte_verwalten');
+        Gate::authorize('projekt-pflegen', $projekt);
         $d = $request->validate(['name' => ['required', 'string', 'max:120']]);
         $projekt->bereiche()->create($d);
 
@@ -77,7 +88,7 @@ class ProjektController extends Controller
 
     public function verantwortlich(Request $request, Bereich $bereich): RedirectResponse
     {
-        Gate::authorize('projekte_verwalten');
+        Gate::authorize('projekt-pflegen', $bereich->projekt);
         $d = $request->validate(['verantwortlich_user_id' => ['nullable', 'exists:users,id']]);
         $bereich->update($d);
 
@@ -86,7 +97,7 @@ class ProjektController extends Controller
 
     public function aufgabeAnlegen(Request $request, Bereich $bereich): RedirectResponse
     {
-        Gate::authorize('projekte_verwalten');
+        Gate::authorize('projekt-pflegen', $bereich->projekt);
         $d = $request->validate(['titel' => ['required', 'string', 'max:200'], 'tage_vor_termin' => ['nullable', 'integer', 'between:-3650,3650']]);
         $bereich->aufgaben()->create($d);
 
@@ -97,7 +108,7 @@ class ProjektController extends Controller
     public function erledigt(Request $request, Aufgabe $aufgabe): RedirectResponse
     {
         $user = $request->user();
-        $darf = $user->can('projekte_verwalten')
+        $darf = $user->can('projekt-pflegen', $aufgabe->bereich->projekt)
             || ($user->can('aufgaben_bearbeiten') && $aufgabe->bereich->verantwortlich_user_id === $user->id);
         abort_unless($darf, 403);
         $aufgabe->update(['erledigt_am' => $aufgabe->erledigt() ? null : now()]);

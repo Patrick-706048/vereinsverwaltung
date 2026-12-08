@@ -59,7 +59,7 @@ class PersonController extends Controller
 
     public function beteiligen(Request $request, Projekt $projekt): RedirectResponse
     {
-        Gate::authorize('projekte_verwalten');
+        Gate::authorize('projekt-pflegen', $projekt);
         $d = $request->validate(['person_id' => ['required', 'exists:personen,id']]);
         $projekt->beteiligte()->syncWithoutDetaching([$d['person_id']]);
 
@@ -69,7 +69,7 @@ class PersonController extends Controller
     /** Haken Mitwirkung und Bewirtung direkt in der Beteiligtenliste. */
     public function aufgabenfeld(Request $request, Projekt $projekt, Person $person): RedirectResponse
     {
-        Gate::authorize('projekte_verwalten');
+        Gate::authorize('projekt-pflegen', $projekt);
         abort_unless($projekt->beteiligte()->whereKey($person->id)->exists(), 404);
         $person->update(['mitwirkung' => $request->boolean('mitwirkung'), 'bewirtung' => $request->boolean('bewirtung')]);
 
@@ -78,7 +78,7 @@ class PersonController extends Controller
 
     public function entfernen(Projekt $projekt, Person $person): RedirectResponse
     {
-        Gate::authorize('projekte_verwalten');
+        Gate::authorize('projekt-pflegen', $projekt);
         $projekt->beteiligte()->detach($person->id);
 
         return back();

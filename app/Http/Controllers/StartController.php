@@ -16,7 +16,7 @@ class StartController extends Controller
         return view('start', [
             'projekt' => $projekt, 'laufende' => $start->laufendeProjekte(),
             'stand' => $projekt ? $start->projektStand($projekt) : null,
-            'nachweise' => $projekt && $user->can('nachweise_senden') ? $start->nachweisStand($projekt) : null,
+            'nachweise' => $projekt && $user->can('projekt-nachweise-senden', $projekt) ? $start->nachweisStand($projekt) : null,
             'meine' => $start->meineAufgaben($user), 'aktionen' => $aktionen, 'gruppen' => $start->gruppieren($aktionen),
         ]);
     }
