@@ -6,7 +6,7 @@
 <p class="row" style="border:0">
  @can('belege-neu')<a class="btn primary" href="{{ route('belege.neu') }}">Beleg hochladen</a>@endcan
  @if($filter)<a class="btn" href="{{ route('belege.index') }}">Filter aufheben</a>@endif</p>
-<div class="grid">
+<div class="grid kacheln">
  @foreach(\App\Enums\BelegStatus::cases() as $s)
   <a class="card" href="{{ route('belege.index', ['status' => $s->value]) }}" style="color:inherit;text-decoration:none;{{ $filter === $s->value ? 'border-color:var(--blue)' : '' }}"><small class="dim">{{ strtoupper($s->bezeichnung()) }}</small><div class="big {{ $s->farbe() }}">{{ $zaehler[$s->value]->n ?? 0 }}</div>
    <span class="dim">{{ number_format(($zaehler[$s->value]->summe ?? 0) / 100, 2, ',', '.') }} €</span></a>

@@ -77,3 +77,8 @@ Die Verwaltung bildet einige Regeln der Satzung ab. Die Voreinstellungen stammen
 7. Bestehende Fotos auf der Website: Einwilligungen prüfen.
 8. Ob ein Datenschutzbeauftragter nötig ist, hängt von der Zahl der Personen ab, die ständig mit Daten arbeiten (Schwelle im BDSG), und ist vom Verein zu prüfen.
 9. Fachliche Prüfung vor dem Echtbetrieb.
+
+## Ergänzungen: Verknüpfung, abgelehnte Erlaubnis, Abschlussbericht
+- Ein Login kann mit einer Person verknüpft sein. Die Verknüpfung vergibt keine Rechte, steht in der Auskunft und wird beim Anonymisieren gelöst. Wer Rechte verwaltet, sieht dabei Name und E-Mail der noch nicht verknüpften Personen.
+- Eine nicht erteilte Foto- und Videoerlaubnis wird mit Zeitpunkt und Name festgehalten (ohne Unterschrift). Sie wird erst mit der Person gelöscht.
+- Der Abschlussbericht eines Projekts enthält Namen und Stand der Nachweise sowie die Belege. Nur wer Projekte verwaltet, kann ihn laden. Die Datei wird nach 10 Jahren gelöscht (`DS_ABSCHLUSS_JAHRE`). Beim Anonymisieren einer Person wird ein vorhandener Bericht **nicht** geändert; ob das genügt, muss der Verein prüfen.

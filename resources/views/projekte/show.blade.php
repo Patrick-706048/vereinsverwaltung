@@ -41,6 +41,7 @@
 <div class="grid"><div class="card"><small class="dim">AUFGABEN</small>
  <div class="big">{{ $erledigt }} <span class="dim" style="font-size:16px">von {{ $gesamt }} erledigt</span></div>
  <div class="bar"><i style="width:{{ $gesamt ? round($erledigt / $gesamt * 100) : 0 }}%"></i></div></div></div>
+@can('projekt-pflegen', $projekt)<p><label><input type="checkbox" id="pflegen"> Aufgaben ändern oder ergänzen</label></p>@endcan
 @foreach($projekt->bereiche as $bereich)
  <div class="card"><header><h3>{{ $bereich->name }}</h3>
   @can('projekt-pflegen', $projekt)
@@ -58,17 +59,17 @@
     @else <input type="checkbox" disabled {{ $a->erledigt() ? 'checked' : '' }}> @endif
     <span class="t">{{ $a->titel }}@if($a->faelligkeit())<br><span class="hint">fällig {{ $a->faelligkeit()->format('d.m.Y') }} ({{ abs($a->tage_vor_termin) }} Tage {{ $a->tage_vor_termin >= 0 ? 'vorher' : 'nachher' }})</span>@endif</span>
     <span class="pill {{ $klasse }}">{{ ['erledigt'=>'erledigt','bald'=>'bald fällig','ueberfaellig'=>'überfällig','offen'=>'offen'][$a->status()] }}</span></div>
-   @can('projekt-pflegen', $projekt)<x-aufgabe-aendern :aufgabe="$a" :aendern="route('aufgaben.aendern', $a)" :loeschen="route('aufgaben.loeschen', $a)" />@endcan
+   @can('projekt-pflegen', $projekt)<div class="pflege"><x-aufgabe-aendern :aufgabe="$a" :aendern="route('aufgaben.aendern', $a)" :loeschen="route('aufgaben.loeschen', $a)" /></div>@endcan
   @endforeach
   @can('projekt-pflegen', $projekt)
-  <details class="aendern"><summary>+ Aufgabe</summary><form method="post" action="{{ route('aufgaben.anlegen', $bereich) }}" class="row">@csrf
+  <details class="aendern pflege"><summary>+ Aufgabe</summary><form method="post" action="{{ route('aufgaben.anlegen', $bereich) }}" class="row">@csrf
    <input class="t" name="titel" type="text" placeholder="Neue Aufgabe" required>
    <input name="tage_vor_termin" type="number" placeholder="Tage vor dem Termin" style="width:170px"><button>Hinzufügen</button></form></details>
   @endcan
  </div>
 @endforeach
 @can('projekt-pflegen', $projekt)
-<details class="card"><summary>+ Verantwortungsbereich</summary><form method="post" action="{{ route('bereiche.anlegen', $projekt) }}">@csrf
+<details class="card pflege"><summary>+ Verantwortungsbereich</summary><form method="post" action="{{ route('bereiche.anlegen', $projekt) }}">@csrf
  <div class="row" style="border:0"><input class="t" name="name" type="text" required aria-label="Neuer Verantwortungsbereich"><button>Anlegen</button></div></form></details>
 @endcan
 <details class="card" @if($projekt->beteiligte->isEmpty()) open @endif><summary>Beteiligte ({{ $projekt->beteiligte->count() }})</summary>
