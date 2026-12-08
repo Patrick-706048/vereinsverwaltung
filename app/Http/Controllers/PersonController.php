@@ -60,7 +60,7 @@ class PersonController extends Controller
     public function beteiligen(Request $request, Projekt $projekt): RedirectResponse
     {
         Gate::authorize('projekt-pflegen', $projekt);
-        $d = $request->validate(['person_id' => ['required', 'exists:personen,id']]);
+        $d = $request->validate(['person_id' => ['required', \Illuminate\Validation\Rule::exists('personen', 'id')->whereNull('anonymisiert_am')]]);
         $projekt->beteiligte()->syncWithoutDetaching([$d['person_id']]);
 
         return back()->with('hinweis', 'Person zum Projekt hinzugefügt.');

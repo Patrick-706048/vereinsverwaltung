@@ -81,6 +81,9 @@ return [
 
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
+    // Uhrzeiten werden in dieser Zeitzone angezeigt; gespeichert wird unverändert.
+    'anzeige_zeitzone' => env('APP_ANZEIGE_ZEITZONE', 'Europe/Berlin'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

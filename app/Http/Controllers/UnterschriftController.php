@@ -70,7 +70,7 @@ class UnterschriftController extends Controller
 
         $n->refresh();
 
-        return view('unterschrift.hinweis', ['text' => 'Danke'.($d['name'] ? ', '.$d['name'] : '').'! Die Unterschrift für „'.$n->artEnum()->bezeichnung().'“ ist am '.$n->unterzeichnet_am->format('d.m.Y').' um '.$n->unterzeichnet_am->format('H:i').' Uhr gespeichert.'
+        return view('unterschrift.hinweis', ['text' => 'Danke'.($d['name'] ? ', '.$d['name'] : '').'! Die Unterschrift für „'.$n->artEnum()->bezeichnung().'“ ist am '.$n->unterzeichnet_am->format('d.m.Y').' um '.$n->unterzeichnet_am->lokal()->format('H:i').' Uhr gespeichert.'
             .($n->person->empfaenger() ? ' Du bekommst gleich eine E-Mail '.($n->artEnum()->kopieAnPerson() ? 'mit einer PDF-Kopie.' : 'als Bestätigung.') : '').' Du kannst dieses Fenster jetzt schließen.']);
     }
 }

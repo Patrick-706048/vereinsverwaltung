@@ -12,7 +12,7 @@
    <span class="dim">{{ $a->tage_vor_termin === null ? 'ohne Fälligkeit' : abs($a->tage_vor_termin).' Tage '.($a->tage_vor_termin >= 0 ? 'vorher' : 'nachher') }}</span></div>
   @endforeach
   <form method="post" action="{{ route('vorlage.aufgabe', $b) }}" class="row">@csrf
-   <input class="t" name="titel" type="text" placeholder="Neue Aufgabe" required style="flex:2">
+   <input class="t" name="titel" type="text" placeholder="Neue Aufgabe" required>
    <input name="tage_vor_termin" type="number" placeholder="Tage vor dem Termin" style="width:170px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px">
    <button>Hinzufügen</button></form>
  </div>

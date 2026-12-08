@@ -42,7 +42,7 @@
   @endforeach
   @can('projekt-pflegen', $projekt)
   <form method="post" action="{{ route('aufgaben.anlegen', $bereich) }}" class="row">@csrf
-   <input class="t" name="titel" type="text" placeholder="Neue Aufgabe" required style="flex:2">
+   <input class="t" name="titel" type="text" placeholder="Neue Aufgabe" required>
    <input name="tage_vor_termin" type="number" placeholder="Tage vor dem Termin" style="width:170px"><button>Hinzufügen</button></form>
   @endcan
  </div>

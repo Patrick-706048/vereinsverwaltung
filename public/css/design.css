@@ -92,3 +92,6 @@ body { overflow-x:hidden; }
 /* Menü: auf Tablets in eigener Zeile, mehrzeilig statt abgeschnitten; erst am Handy waagerecht wischen */
 @media (max-width:1500px) { .top { flex-wrap:wrap; } .top nav { order:3; flex:1 0 100%; flex-wrap:wrap; overflow-x:visible; white-space:normal; } .userbar { margin-left:auto; } }
 @media (max-width:760px) { .top nav { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; } .top nav::after { content:""; flex:0 0 18px; } }
+
+/* Eingabezeilen: Textfeld bleibt auch am Handy benutzbar */
+.row input.t { flex:2 1 220px; min-width:200px; }

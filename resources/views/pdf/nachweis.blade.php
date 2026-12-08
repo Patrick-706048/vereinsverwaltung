@@ -9,6 +9,6 @@ body{font-family:DejaVu Sans,sans-serif;font-size:11pt;color:#111}h1{font-size:1
 @if($n->zusatzfrage_gerendert)<p>{{ $n->zusatzfrage_gerendert }}: <b>{{ $n->zustimmung_oeffentlich ? 'ja' : 'nein' }}</b></p>@endif
 <div class="u"><img src="{{ $unterschrift }}" style="max-width:320px;max-height:110px"><br>
 {{ $n->unterzeichner_name }}{{ $n->sorgeberechtigt ? ' (sorgeberechtigte Person)' : '' }}<br>
-<span class="k">unterschrieben am {{ $n->unterzeichnet_am->format('d.m.Y H:i') }} · {{ $n->weg === 'vor_ort' ? 'vor Ort erfasst' : 'über persönlichen Link' }}</span></div>
+<span class="k">unterschrieben am {{ $n->unterzeichnet_am->lokal()->format('d.m.Y H:i') }} · {{ $n->weg === 'vor_ort' ? 'vor Ort erfasst' : 'über persönlichen Link' }}</span></div>
 @if($n->hinweise_gerendert)<div style="page-break-before:always"><h1>Hinweise zum Datenschutz</h1><div class="t">{{ $n->hinweise_gerendert }}</div></div>@endif
 </body></html>

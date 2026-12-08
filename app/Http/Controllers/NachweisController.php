@@ -24,11 +24,11 @@ class NachweisController extends Controller
     public function uebersicht(Request $request)
     {
         abort_unless(Gate::any(['nachweise_senden', 'vor_ort_unterschreiben']), 403);
-        $jahr = (int) $request->query('jahr', now()->year);
+        $jahr = (int) $request->query('jahr', app(\App\Services\Startseite::class)->aktivesProjekt(null)?->nachweisJahr() ?? now()->year);
         $nachweise = Nachweis::where('jahr', $jahr)->whereIn('art', ['sicherheit', 'hygiene'])->get()->groupBy('person_id');
         // Aktiv im Jahr: an einem Projekt des Jahres beteiligt. Wer schon einen Nachweis hat, bleibt sichtbar.
         $alle = $request->boolean('alle');
-        $personen = Person::when(! $alle, fn ($q) => $q->where(fn ($w) => $w
+        $personen = Person::whereNull('anonymisiert_am')->when(! $alle, fn ($q) => $q->where(fn ($w) => $w
             ->whereHas('projekte', fn ($p) => $p->whereYear('termin', $jahr))
             ->orWhereIn('id', $nachweise->keys())))->orderBy('name')->get();
 

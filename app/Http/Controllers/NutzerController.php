@@ -61,6 +61,10 @@ class NutzerController extends Controller
     {
         Gate::authorize('rechte_verwalten');
         $wahl = $request->validate(['person_wahl' => ['required', 'string', 'max:20']])['person_wahl'];
+        $name = mb_strtolower(trim($user->name));
+        if ($wahl === 'neu' && Person::whereNull('anonymisiert_am')->get()->contains(fn (Person $p) => mb_strtolower(trim($p->name)) === $name)) {
+            return back()->withErrors(['person_wahl' => 'Eine Person mit diesem Namen gibt es schon. Bitte in der Liste auswählen. Sind es wirklich zwei, zuerst unter „Personen“ anlegen.']);
+        }
         DB::transaction(fn () => $user->update(['person_id' => $this->personZurWahl($wahl, $user->name, $user->email)?->id]));
 
         return back()->with('hinweis', 'Verknüpfung von '.$user->name.' gespeichert.');

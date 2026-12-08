@@ -65,7 +65,7 @@ class BelegController extends Controller
         $this->pruefen();
         $q = $this->sichtbar($request)->with('einreicher', 'projekt')->latest('rechnungsdatum')->latest('id');
         if ($request->filled('status') && BelegStatus::tryFrom((string) $request->query('status'))) {
-            $q->where('status', $request->query('status'));
+            $q->where('status', $request->query('status'))->whereNull('storniert_am');
         }
         $belege = $q->limit(300)->get();
         $zuErstatten = $this->kasse($request)
@@ -248,7 +248,7 @@ class BelegController extends Controller
         foreach ($zeilen as $b) {
             $aus .= implode(';', array_map(fn ($v) => '"'.str_replace('"', '""', $saeubern($v)).'"', [
                 $b->id, $b->rechnungsdatum->format('d.m.Y'), $b->rechnungsnummer, $b->lieferant, $b->titel, number_format($b->betrag_cent / 100, 2, ',', ''),
-                $b->statusEnum()->bezeichnung(), $b->bezahlt_am?->format('d.m.Y'), $b->erstattet_am?->format('d.m.Y'),
+                $b->storniert_am ? 'storniert' : $b->statusEnum()->bezeichnung(), $b->bezahlt_am?->format('d.m.Y'), $b->erstattet_am?->format('d.m.Y'),
                 isset($b->rechnungsdetails['netto_cent']) ? number_format($b->rechnungsdetails['netto_cent'] / 100, 2, ',', '') : '', isset($b->rechnungsdetails['steuer_cent']) ? number_format($b->rechnungsdetails['steuer_cent'] / 100, 2, ',', '') : '',
                 $b->iban, $b->rechnungsdetails['verwendungszweck'] ?? '', $b->e_rechnung ? 'ja' : 'nein', $b->einreicher->name, $b->projekt?->name,
                 $b->storniert_am ? 'ja: '.$b->storno_grund : '', $b->datei_name, $b->datei_sha256]))."\r\n";

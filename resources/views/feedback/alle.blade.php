@@ -7,7 +7,7 @@
 <p class="btn-gruppe"><a class="btn {{ $status === '' ? 'primary' : '' }}" href="{{ route('feedback.alle') }}">alle</a>
  @foreach(\App\Models\Feedback::STATUS as $k => $t)<a class="btn {{ $status === $k ? 'primary' : '' }}" href="{{ route('feedback.alle', ['status' => $k]) }}">{{ $t }} ({{ $zaehler[$k] ?? 0 }})</a>@endforeach</p>
 @forelse($liste as $f)
- <div class="card"><header><h3>{{ \App\Models\Feedback::ARTEN[$f->art] }} <span class="dim">von {{ $f->user?->name ?? 'unbekannt' }}, {{ $f->created_at->format('d.m.Y H:i') }}{{ $f->seite ? ' · '.$f->seite : '' }}</span></h3>
+ <div class="card"><header><h3>{{ \App\Models\Feedback::ARTEN[$f->art] }} <span class="dim">von {{ $f->user?->name ?? 'unbekannt' }}, {{ $f->created_at->lokal()->format('d.m.Y H:i') }}{{ $f->seite ? ' · '.$f->seite : '' }}</span></h3>
   <span class="pill {{ $f->status === 'verdaechtig' ? 'bad' : (in_array($f->status, ['zur_freigabe']) ? 'warn' : (in_array($f->status, ['behoben_test','erledigt','freigegeben']) ? 'ok' : 'info')) }}">{{ \App\Models\Feedback::STATUS[$f->status] }}</span></header>
   <p style="white-space:pre-wrap;margin:6px 0">{{ $f->text }}</p>
   @if($f->status === 'verdaechtig')<div class="warn">Der Text enthält Formulierungen, die wie eine Anweisung an ein Computersystem oder wie ein Angriff aussehen können. Er wird nicht automatisch bearbeitet. Bitte lesen und entscheiden.

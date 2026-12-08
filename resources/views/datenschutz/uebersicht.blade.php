@@ -24,5 +24,5 @@
  @forelse($faellig as $p)<div class="row"><span class="t">{{ $p->name }}</span><span class="dim">letzte Aktivität {{ $p->letzteAktivitaet()->format('d.m.Y') }}</span></div>@empty<p class="dim">Niemand.</p>@endforelse
  <p class="hint">Bisher automatisch anonymisiert: {{ $auto }}.</p></div>
 <div class="card"><h3>Letzte automatische Bereinigungen</h3>
- @forelse($wartung as $w)<div class="row"><span class="dim">{{ $w->created_at->format('d.m.Y H:i') }}</span><span class="t">{{ collect($w->details)->filter()->map(fn($v,$k)=>$k.': '.$v)->implode(', ') }}</span></div>@empty<p class="dim">Noch keine.</p>@endforelse</div>
+ @forelse($wartung as $w)<div class="row"><span class="dim">{{ $w->created_at->lokal()->format('d.m.Y H:i') }}</span><span class="t">{{ collect($w->details)->filter()->map(fn($v,$k)=>$k.': '.$v)->implode(', ') }}</span></div>@empty<p class="dim">Noch keine.</p>@endforelse</div>
 @endsection

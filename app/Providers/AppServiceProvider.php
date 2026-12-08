@@ -26,6 +26,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Carbon::macro('lokal', function () {
+            /** @var \Carbon\CarbonInterface $this */
+            return $this->copy()->setTimezone(config('app.anzeige_zeitzone'));
+        });
         // Mehrere Vorstandsmitglieder im gleichen WLAN dürfen sich anmelden: begrenzt wird je E-Mail und Adresse, zusätzlich großzügig je Adresse.
         RateLimiter::for('anmelden', fn (Request $r) => [Limit::perMinute(6)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()), Limit::perMinute(60)->by($r->ip())]);
         RateLimiter::for('code', fn (Request $r) => [Limit::perMinute(6)->by('code|'.($r->session()->get('zf_offen') ?? $r->ip())), Limit::perMinute(60)->by($r->ip())]);

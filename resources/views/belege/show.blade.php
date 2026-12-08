@@ -55,6 +55,6 @@
 @endif
 <div class="card"><h3>Verlauf</h3>
  @foreach($b->protokoll as $p)
-  <div class="row"><span class="dim">{{ $p->created_at->format('d.m.Y H:i') }}</span><span class="t">{{ $p->beschreibung() }}</span><span class="dim">{{ $p->user?->name }}</span></div>
+  <div class="row"><span class="dim">{{ $p->created_at->lokal()->format('d.m.Y H:i') }}</span><span class="t">{{ $p->beschreibung() }}</span><span class="dim">{{ $p->user?->name }}</span></div>
  @endforeach</div>
 @endsection

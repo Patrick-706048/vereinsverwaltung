@@ -60,7 +60,7 @@ class KuendigungDatenschutzTest extends TestCase
         $this->assertNull($k->bestaetigt_am);
         $this->actingAs($this->vorstand())->get('/kuendigungen')->assertOk()->assertSee('E-Mail nicht bestätigt');
         $this->get($link)->assertOk()->assertSee('eingegangen');
-        $this->get($link)->assertStatus(410);
+        $this->get($link)->assertOk()->assertSee('schon am');
         Mail::assertSent(KuendigungEingang::class);
         Mail::assertSent(VorstandHinweis::class, fn ($m) => $m->hasTo('vorstand@example.test'));
 

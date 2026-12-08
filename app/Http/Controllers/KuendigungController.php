@@ -67,10 +67,13 @@ class KuendigungController extends Controller
         if (! $k) {
             return response()->view('unterschrift.hinweis', ['text' => 'Dieser Link ist nicht mehr gültig. Du kannst die Kündigung erneut einreichen.'], 410);
         }
-        $k->update(['bestaetigt_am' => now(), 'token_hash' => null]);
+        if ($k->bestaetigt_am) {
+            return response()->view('unterschrift.hinweis', ['text' => 'Deine Kündigung ist schon am '.$k->bestaetigt_am->lokal()->format('d.m.Y').' eingegangen. Du musst nichts weiter tun.']);
+        }
+        $k->update(['bestaetigt_am' => now()]);
         // Das Bestätigungsdatum ist der nachweisbare Eingang der Kündigung.
         try {
-            Mail::to($k->email)->send(new KuendigungEingang($k->name, $k->bestaetigt_am, $k->vorschlagAustritt()));
+            Mail::to($k->email)->send(new KuendigungEingang($k->name, $k->bestaetigt_am, $k->vorschlagAustritt(), $k->wunschdatum));
             if ($hinweis = config('datenschutz.vorstand_benachrichtigung')) {
                 Mail::to($hinweis)->send(new VorstandHinweis('Kündigungsantrag'));
             }
@@ -78,7 +81,7 @@ class KuendigungController extends Controller
             report($e);
         }
 
-        return response()->view('unterschrift.hinweis', ['text' => 'Danke, '.$k->name.'. Deine Kündigung ist am '.$k->bestaetigt_am->format('d.m.Y').' um '.$k->bestaetigt_am->format('H:i').' Uhr eingegangen. Nach der Satzung ist ein Austritt frühestens zum '.$k->vorschlagAustritt()->format('d.m.Y').' möglich. Der Vorstand bestätigt dir das Datum per E-Mail. Du kannst dieses Fenster schließen.']);
+        return response()->view('unterschrift.hinweis', ['text' => 'Danke, '.$k->name.'. Deine Kündigung ist am '.$k->bestaetigt_am->format('d.m.Y').' um '.$k->bestaetigt_am->lokal()->format('H:i').' Uhr eingegangen. Nach der Satzung ist ein Austritt frühestens zum '.$k->vorschlagAustritt()->format('d.m.Y').' möglich. '.($k->wunschdatum ? 'Dein Wunschdatum '.$k->wunschdatum->format('d.m.Y').' ist vermerkt. ' : '').'Der Vorstand bestätigt dir das Datum per E-Mail. Du kannst dieses Fenster schließen.']);
     }
 
     public function index()

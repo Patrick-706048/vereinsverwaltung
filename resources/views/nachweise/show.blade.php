@@ -7,7 +7,7 @@
  <div class="card">
   <div class="row" style="border:0"><span class="t dim">Für</span><b>{{ $n->person->name }}</b></div>
   <div class="row"><span class="t dim">Name bei der Unterschrift</span><span>{{ $n->unterzeichner_name }}{{ $n->sorgeberechtigt ? ' (sorgeberechtigt)' : '' }}</span></div>
-  <div class="row"><span class="t dim">Unterschrieben am</span><span>{{ $n->unterzeichnet_am->format('d.m.Y H:i') }}</span></div>
+  <div class="row"><span class="t dim">Unterschrieben am</span><span>{{ $n->unterzeichnet_am->lokal()->format('d.m.Y H:i') }}</span></div>
   <div class="row"><span class="t dim">Weg</span><span>{{ $n->weg === 'vor_ort' ? 'vor Ort'.($erfasstVon ? ', erfasst von '.$erfasstVon : '') : 'persönlicher Link' }}</span></div>
   <div class="row"><span class="t dim">{{ $n->projekt ? 'Projekt' : 'Jahr' }}</span><span>{{ $n->projekt?->name ?? $n->jahr }}</span></div>
   @if($n->widerrufen_am)<p class="bad">Widerrufen am {{ $n->widerrufen_am->format('d.m.Y') }}</p>@endif

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('titel', 'Start')
 @section('inhalt')
-@php($zeit = now()->hour < 11 ? 'Guten Morgen' : (now()->hour < 18 ? 'Guten Tag' : 'Guten Abend'))
+@php($zeit = now()->lokal()->hour < 11 ? 'Guten Morgen' : (now()->lokal()->hour < 18 ? 'Guten Tag' : 'Guten Abend'))
 <div class="row" style="border:0;padding:0"><div class="t"><h2 style="margin:0">{{ $zeit }}, {{ explode(' ', auth()->user()->name)[0] }}</h2>
  <span class="dim">{{ now()->translatedFormat('l, d. F Y') }}</span></div>
  @if($laufende->count() > 1)
