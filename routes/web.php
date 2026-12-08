@@ -116,6 +116,10 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::get('/projekte/neu', [ProjektController::class, 'neu'])->name('projekte.neu');
     Route::post('/projekte', [ProjektController::class, 'speichern'])->name('projekte.speichern');
     Route::get('/projekte/{projekt}', [ProjektController::class, 'show'])->name('projekte.show');
+    Route::get('/projekte/{projekt}/abschluss', [\App\Http\Controllers\AbschlussController::class, 'show'])->name('abschluss.show');
+    Route::post('/projekte/{projekt}/abschluss', [\App\Http\Controllers\AbschlussController::class, 'abschliessen'])->name('abschluss.speichern');
+    Route::post('/projekte/{projekt}/oeffnen', [\App\Http\Controllers\AbschlussController::class, 'oeffnen'])->name('abschluss.oeffnen');
+    Route::get('/abschluesse/{abschluss}/bericht', [\App\Http\Controllers\AbschlussController::class, 'bericht'])->name('abschluss.bericht');
     Route::patch('/projekte/{projekt}/leitung', [ProjektController::class, 'leitung'])->name('projekte.leitung');
     Route::patch('/projekte/{projekt}/termin', [ProjektController::class, 'termin'])->name('projekte.termin');
     Route::patch('/projekte/{projekt}/details', [ProjektController::class, 'details'])->name('projekte.details');

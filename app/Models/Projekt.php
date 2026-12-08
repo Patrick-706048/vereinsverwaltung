@@ -38,6 +38,21 @@ class Projekt extends Model
         return $this->belongsToMany(Person::class, 'projekt_person');
     }
 
+    public function abschluesse(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ProjektAbschluss::class);
+    }
+
+    public function abgeschlossen(): bool
+    {
+        return $this->abschluesse()->whereNull('wieder_geoeffnet_am')->exists();
+    }
+
+    public function scopeOffen($q)
+    {
+        return $q->whereDoesntHave('abschluesse', fn ($a) => $a->whereNull('wieder_geoeffnet_am'));
+    }
+
     /** Jahresnachweise (Sicherheit, Hygiene) zählen für das Jahr des Projekttermins. */
     public function nachweisJahr(): int
     {

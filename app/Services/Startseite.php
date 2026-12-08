@@ -58,7 +58,7 @@ class Startseite
     public function meineAufgaben(User $u): Collection
     {
         return Aufgabe::with('bereich.projekt')->whereNull('erledigt_am')
-            ->whereHas('bereich', fn ($q) => $q->where('verantwortlich_user_id', $u->id)->whereHas('projekt', fn ($p) => $p->whereDate('termin', '>=', now()->subDays(60))))
+            ->whereHas('bereich', fn ($q) => $q->where('verantwortlich_user_id', $u->id)->whereHas('projekt', fn ($p) => $p->offen()->whereDate('termin', '>=', now()->subDays(60))))
             ->get()->sortBy(fn (Aufgabe $a) => $a->faelligkeit()?->timestamp ?? PHP_INT_MAX)->values();
     }
 

@@ -38,7 +38,9 @@ class AppServiceProvider extends ServiceProvider
         }
         // Rechte, die entweder allgemein gelten oder über die Projektleitung für genau ein Projekt.
         foreach (['projekt-pflegen' => Funktion::ProjekteVerwalten, 'projekt-nachweise-senden' => Funktion::NachweiseSenden, 'projekt-vor-ort' => Funktion::VorOrtUnterschreiben] as $name => $funktion) {
-            Gate::define($name, fn (User $user, Projekt $projekt) => $user->darf($funktion) || $user->leitet($projekt->id));
+            // Abgeschlossene Projekte werden nicht mehr gepflegt
+            Gate::define($name, fn (User $user, Projekt $projekt) => ($user->darf($funktion) || $user->leitet($projekt->id))
+                && ($name !== 'projekt-pflegen' || ! $projekt->abgeschlossen()));
         }
         Gate::define('belege-sehen', fn (User $user) => $user->darf(Funktion::BelegeErfassen) || $user->darf(Funktion::BelegeErstatten) || $user->geleiteteProjektIds() !== []);
         Gate::define('belege-neu', fn (User $user) => $user->darf(Funktion::BelegeErfassen) || $user->geleiteteProjektIds() !== []);

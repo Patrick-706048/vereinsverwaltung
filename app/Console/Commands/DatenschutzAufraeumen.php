@@ -32,6 +32,15 @@ class DatenschutzAufraeumen extends Command
         $z['Abgelehnte Beitrittsanträge'] = $loesche(Beitrittsantrag::where('status', 'abgelehnt')->where('bearbeitet_am', '<', now()->subMonths($f['abgelehnte_antraege_monate'])));
         $z['Abgelaufene offene Nachweise'] = $loesche(Nachweis::whereNull('unterzeichnet_am')->whereNull('abgelehnt_am')->where('gueltig_bis', '<', now()->subDays($f['offene_nachweise_nach_ablauf_tage'])));
 
+        $alt = \App\Models\ProjektAbschluss::whereNotNull('bericht_pfad')->where('created_at', '<', now()->subYears($f['abschlussbericht_jahre']))->get();
+        if (! $t) {
+            foreach ($alt as $a) {
+                Storage::disk('local')->delete($a->bericht_pfad);
+                $a->update(['bericht_pfad' => null]);
+            }
+        }
+        $z['Abschlussberichte'] = $alt->count();
+
         $abgelaufen = Nachweis::whereNotNull('unterzeichnet_am')->get()->filter(fn ($n) => $n->aufbewahrungBis()->isPast());
         if (! $t) {
             foreach ($abgelaufen as $n) {

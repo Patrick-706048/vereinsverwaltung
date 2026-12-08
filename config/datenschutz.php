@@ -21,6 +21,8 @@ return [
     // Beitrittsanträge ohne Bestätigung der E-Mail-Adresse: 6 Wochen (Voreinstellung). Kündigungsanträge werden nie automatisch gelöscht.
     'unbestaetigte_beitritte_tage' => (int) env('DS_BEITRITT_UNBESTAETIGT_TAGE', 42),
     'offene_nachweise_nach_ablauf_tage' => 60,
+    // Abschlussberichte der Projekte enthalten Namen; Datei wird danach gelöscht.
+    'abschlussbericht_jahre' => (int) env('DS_ABSCHLUSS_JAHRE', 10),
     'datenschutzprotokoll_jahre' => (int) env('DS_PROTOKOLL_JAHRE', 3),
     'vorstand_benachrichtigung' => env('VORSTAND_BENACHRICHTIGUNG'),
 ];

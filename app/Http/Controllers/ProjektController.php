@@ -55,6 +55,7 @@ class ProjektController extends Controller
     public function leitung(Request $request, Projekt $projekt): RedirectResponse
     {
         Gate::authorize('projekte_verwalten');
+        abort_if($projekt->abgeschlossen(), 403);
         $d = $request->validate(['leitung_user_id' => ['nullable', Rule::exists('users', 'id')->where('aktiv', true)]]);
         $projekt->update(['leitung_user_id' => $d['leitung_user_id'] ?? null]);
 
@@ -126,7 +127,7 @@ class ProjektController extends Controller
         $user = $request->user();
         $darf = $user->can('projekt-pflegen', $aufgabe->bereich->projekt)
             || ($user->can('aufgaben_bearbeiten') && $aufgabe->bereich->verantwortlich_user_id === $user->id);
-        abort_unless($darf, 403);
+        abort_unless($darf && ! $aufgabe->bereich->projekt->abgeschlossen(), 403);
         $aufgabe->update(['erledigt_am' => $aufgabe->erledigt() ? null : now()]);
 
         return back();

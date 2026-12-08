@@ -15,6 +15,7 @@ return [
         'projekt_nachweise' => '„unterschrieben ›“ antippen zeigt die Unterschrift. Hier schickst du Beteiligten persönliche Links zum Unterschreiben. Das Senden verschickt sofort E-Mails, vorher fragt die Seite nach. Offene Links gehen erneut raus. Ohne E-Mail-Adresse oder wenn jemand vor dir steht: Knopf „Vor Ort“. Sicherheit und Hygiene gelten je Jahr des Projekttermins, die Fotoerlaubnis je Projekt. Sicherheit braucht nur, wer bei „Mitwirkung“ angehakt ist, Hygiene nur, wer bei „Bewirtung“ angehakt ist.',
         'projekt_beteiligte' => 'Beteiligte sind alle Mitwirkenden dieses Projekts, Mitglieder und Gäste. Nur sie bekommen Einladungen zum Unterschreiben. „Mitwirkung“ (Bühne, Chor, Technik, Aufbau) verlangt die Sicherheitsunterweisung, „Bewirtung“ (Essen und Getränke) die Hygienebelehrung. Die Haken gelten für die Person, also in allen Projekten.',
         'vorlage' => 'Die Vorlage wird bei jedem neuen Projekt dieser Reihe kopiert. Spätere Änderungen betreffen nur neue Projekte, nicht bestehende.',
+        'abschluss' => 'Prüft vor dem Abschluss, was noch fehlt. Rote Punkte brauchen eine Begründung. Danach entsteht ein PDF-Bericht, und das Projekt ist gesperrt. Wieder öffnen geht mit Grund.',
         'person_nachweise' => 'Alles, was diese Person unterschreiben kann. „Vor Ort“ antippen, das Gerät hinhalten, danach bist du wieder hier und nimmst das Nächste.',
         'nachweise' => 'Stand von Sicherheitsunterweisung und Hygienebelehrung im Jahr. Gezeigt wird, wer an einem Projekt dieses Jahres beteiligt ist; „alle Personen“ zeigt auch die übrigen. Die Foto- und Videoerlaubnis gilt je Projekt und steht auf der Projektseite.',
         'nachweise_texte' => 'Hier legt der Vorstand den Wortlaut fest. Jede Änderung ist eine neue Fassung, schon unterschriebene Nachweise behalten die Fassung, die die Person gesehen hat. Platzhalter wie {projekt_name} werden beim Versand ersetzt.',
@@ -36,7 +37,7 @@ return [
         'zwei_faktor_code' => 'Den 6-stelligen Code zeigt deine Authenticator-App. Gerät verloren? Gib einen Wiederherstellungscode ein oder bitte den Vorstand, den Zwei-Faktor zurückzusetzen.',
     ],
     'gruppen' => [
-        'Start und Projekte' => ['start', 'start_meine', 'projekte', 'projekt_neu', 'projekt_show', 'projekt_beteiligte', 'vorlage'],
+        'Start und Projekte' => ['start', 'start_meine', 'projekte', 'projekt_neu', 'projekt_show', 'projekt_beteiligte', 'vorlage', 'abschluss'],
         'Nachweise und Unterschriften' => ['projekt_nachweise', 'person_nachweise', 'nachweise', 'nachweise_texte', 'unterschrift'],
         'Belege und Kasse' => ['belege', 'belege_neu', 'belege_show'],
         'Mitglieder' => ['beitritte', 'kuendigungen', 'personen', 'willkommen'],

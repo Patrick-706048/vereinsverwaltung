@@ -43,6 +43,16 @@ class BelegController extends Controller
         return $beleg;
     }
 
+    /** Abgeschlossenen Projekten werden keine neuen Belege zugeordnet. */
+    private static function projektOffen(?int $bisher = null): \Closure
+    {
+        return function (string $feld, mixed $wert, \Closure $fehler) use ($bisher) {
+            if ((int) $wert !== $bisher && Projekt::find((int) $wert)?->abgeschlossen()) {
+                $fehler('Dieses Projekt ist abgeschlossen.');
+            }
+        };
+    }
+
     public static function protokollieren(Beleg $beleg, ?User $user, string $aktion, array $details = []): void
     {
         $beleg->protokoll()->create(['user_id' => $user?->id, 'aktion' => $aktion, 'details' => $details ?: null]);
@@ -80,7 +90,7 @@ class BelegController extends Controller
         Gate::authorize('belege-neu');
         $nurEigene = ! $request->user()->can('belege_erfassen'); // Projektleitung ohne allgemeines Belegrecht
 
-        return view('belege.neu', ['nurEigene' => $nurEigene, 'projekte' => Projekt::when($nurEigene, fn ($q) => $q->where('leitung_user_id', $request->user()->id))->orderByDesc('termin')->get(['id', 'name'])]);
+        return view('belege.neu', ['nurEigene' => $nurEigene, 'projekte' => Projekt::offen()->when($nurEigene, fn ($q) => $q->where('leitung_user_id', $request->user()->id))->orderByDesc('termin')->get(['id', 'name'])]);
     }
 
     public function speichern(Request $request, ERechnung $erechnung): RedirectResponse
@@ -92,7 +102,7 @@ class BelegController extends Controller
         $request->validate([
             'datei' => ['required'],
             'status' => ['required', Rule::in(['unbezahlt', 'privat_gezahlt', 'vom_verein_bezahlt'])],
-            'projekt_id' => ['nullable', 'exists:projekte,id'],
+            'projekt_id' => ['nullable', 'exists:projekte,id', self::projektOffen()],
             'titel' => ['nullable', 'string', 'max:200'], 'lieferant' => ['nullable', 'string', 'max:200'], 'betrag' => ['nullable', 'string', 'max:20'],
             'rechnungsdatum' => ['nullable', 'date'], 'faelligkeit' => ['nullable', 'date'],
         ]);
@@ -187,7 +197,7 @@ class BelegController extends Controller
         $this->laden($request, $beleg);
         abort_unless(self::darfAendern($beleg, $request->user()), 403);
         $d = $request->validate(['titel' => ['required', 'string', 'max:200'], 'lieferant' => ['nullable', 'string', 'max:200'],
-            'projekt_id' => ['nullable', 'exists:projekte,id'], 'betrag' => ['nullable', 'string', 'max:20'], 'rechnungsdatum' => ['nullable', 'date']]);
+            'projekt_id' => ['nullable', 'exists:projekte,id', self::projektOffen($beleg->projekt_id)], 'betrag' => ['nullable', 'string', 'max:20'], 'rechnungsdatum' => ['nullable', 'date']]);
         $neu = ['titel' => $d['titel'], 'lieferant' => $d['lieferant'] ?? null, 'projekt_id' => isset($d['projekt_id']) ? (int) $d['projekt_id'] : null];
         if (self::betragAenderbar($beleg)) {
             if (! empty($d['betrag'])) {

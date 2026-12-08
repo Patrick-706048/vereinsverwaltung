@@ -66,7 +66,7 @@ class NachweisController extends Controller
         }
         foreach ($projekte as $p) {
             $zeilen[] = $zeile(NachweisArt::Foto, NachweisArt::Foto->bezeichnung().': '.$p->name,
-                $nachweise->first(fn ($n) => $n->art === 'foto' && $n->projekt_id === $p->id), $p, null, $p->nachweisJahr() >= now()->year);
+                $nachweise->first(fn ($n) => $n->art === 'foto' && $n->projekt_id === $p->id), $p, null, $p->nachweisJahr() >= now()->year && ! $p->abgeschlossen());
         }
 
         return view('nachweise.person', ['person' => $person, 'zeilen' => $zeilen]);
@@ -75,6 +75,9 @@ class NachweisController extends Controller
     public function senden(Request $request, Projekt $projekt, NachweisService $dienst): RedirectResponse
     {
         Gate::authorize('projekt-nachweise-senden', $projekt);
+        if ($projekt->abgeschlossen()) {
+            return back()->withErrors(['nachweis' => 'Das Projekt ist abgeschlossen.']);
+        }
         $d = $request->validate(['art' => ['required', Rule::enum(NachweisArt::class)], 'personen' => ['array'], 'personen.*' => ['integer']]);
         $art = NachweisArt::from($d['art']);
         $ids = $d['personen'] ?? $projekt->beteiligte()->pluck('personen.id')->all();
@@ -140,6 +143,9 @@ class NachweisController extends Controller
         }
         try {
             $projekt = isset($d['projekt_id']) ? Projekt::find($d['projekt_id']) : null;
+            if ($projekt && $d['art'] === 'foto' && $projekt->abgeschlossen()) {
+                return back()->withErrors(['nachweis' => 'Das Projekt ist abgeschlossen.']);
+            }
             // Aus dem Projekt zählt dessen Jahr, aus der Übersicht das angezeigte Jahr
             $n = $dienst->fuerVorOrt(Person::findOrFail($d['person_id']), NachweisArt::from($d['art']), $projekt, $projekt?->nachweisJahr() ?? (isset($d['jahr']) ? (int) $d['jahr'] : null));
         } catch (RuntimeException $e) {
