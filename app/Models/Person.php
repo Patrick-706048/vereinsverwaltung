@@ -34,6 +34,13 @@ class Person extends Model
         return $this->geburtsdatum !== null && $this->geburtsdatum->age < 18;
     }
 
+    /** Personen, die noch mit einem Login verknüpft werden können. */
+    public static function verknuepfbar(): \Illuminate\Database\Eloquent\Builder
+    {
+        return static::whereNull('anonymisiert_am')->whereNull('gesperrt_am')
+            ->whereNotIn('id', User::whereNotNull('person_id')->select('person_id'));
+    }
+
     public function projekte(): BelongsToMany
     {
         return $this->belongsToMany(Projekt::class, 'projekt_person');

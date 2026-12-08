@@ -1,0 +1,27 @@
+@extends('layouts.app')
+@section('titel', $person->name)
+@section('inhalt')
+<h2>{{ $person->name }} @if($person->minderjaehrig())<span class="pill warn">minderjährig</span>@endif</h2>
+<x-hilfe k="person_nachweise" />
+@if(! $person->geburtsdatum)<p class="warn">Kein Geburtsdatum hinterlegt. Ist die Person minderjährig, muss es vor dem Unterschreiben eingetragen werden. @can('mitglieder_verwalten')<a href="{{ route('personen.bearbeiten', $person) }}">Jetzt eintragen</a>@else Bitte den Vorstand darum.@endcan</p>@endif
+@can('mitglieder_verwalten')
+<div class="card"><header><h3>Angaben</h3><a class="btn" href="{{ route('personen.bearbeiten', $person) }}">Bearbeiten</a></header>
+ <div class="row"><span class="t dim">E-Mail</span><span>{{ $person->email ?: 'fehlt' }}</span></div>
+ <div class="row"><span class="t dim">Geburtsdatum</span><span>{{ $person->geburtsdatum?->format('d.m.Y') ?? 'fehlt' }}</span></div>
+ <div class="row"><span class="t dim">Verein</span><span>{{ $person->ist_mitglied ? 'Mitglied' : 'Gast' }}</span></div>
+ @if($person->minderjaehrig())<div class="row"><span class="t dim">Sorgeberechtigte</span><span>{{ $person->sorgeberechtigte_name ?: 'fehlt' }} {{ $person->sorgeberechtigte_email }}</span></div>@endif
+</div>
+@endcan
+@foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
+<div class="card"><h3>Unterweisungen und Erlaubnisse</h3>
+ @foreach($zeilen as $z)
+  <div class="row"><span class="t">{{ $z['titel'] }}</span>
+   @if($z['ansehen'])<a class="pill {{ $z['status'] === 'unterschrieben' ? 'ok' : 'bad' }}" href="{{ route('nachweise.show', $z['n']) }}">{{ $z['status'] }} ›</a>
+   @else<span class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','nicht erteilt'=>'info','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$z['status']] }}">{{ $z['status'] }}</span>@endif
+   @if($z['vorOrt'])<form method="post" action="{{ route('vorort.anlegen') }}">@csrf
+     <input type="hidden" name="person_id" value="{{ $person->id }}"><input type="hidden" name="art" value="{{ $z['art']->value }}"><input type="hidden" name="vom_blatt" value="1">
+     @if($z['projekt'])<input type="hidden" name="projekt_id" value="{{ $z['projekt']->id }}">@else<input type="hidden" name="jahr" value="{{ $z['jahr'] }}">@endif
+     <button class="primary">Vor Ort</button></form>@endif</div>
+ @endforeach
+</div>
+@endsection

@@ -60,12 +60,12 @@
   @endforeach</span>@endcan</header>
  <x-hilfe k="projekt_nachweise" />
  @forelse($matrix as $z)
-  <div class="row"><span class="t"><b>{{ $z['person']->name }}</b> @if($z['person']->minderjaehrig())<span class="pill warn">minderjährig</span>@endif</span>
+  <div class="row"><span class="t"><a href="{{ route('nachweise.person', $z['person']) }}"><b>{{ $z['person']->name }}</b></a> @if($z['person']->minderjaehrig())<span class="pill warn">minderjährig</span>@endif</span>
    @foreach(\App\Enums\NachweisArt::cases() as $art)
     @php($n = $z['stand'][$art->value])
     @php($st = $n?->status() ?? ($z['person']->braucht($art) ? 'fehlt' : 'nicht nötig'))
-    <span class="nowrap">@if($n?->unterzeichnet_am && auth()->user()->can('projekt-nachweise-senden', $projekt))<a class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$st] }}" href="{{ route('nachweise.show', ['nachweis' => $n, 'projekt' => $projekt->id]) }}" title="Unterschrift ansehen">{{ ['sicherheit'=>'Sicherheit','foto'=>'Foto','hygiene'=>'Hygiene'][$art->value] }}: {{ $st }} ›</a>
-    @else <span class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$st] }}">{{ ['sicherheit'=>'Sicherheit','foto'=>'Foto','hygiene'=>'Hygiene'][$art->value] }}: {{ $st }}</span> @endif
+    <span class="nowrap">@if($n?->unterzeichnet_am && auth()->user()->can('projekt-nachweise-senden', $projekt))<a class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','nicht erteilt'=>'info','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$st] }}" href="{{ route('nachweise.show', ['nachweis' => $n, 'projekt' => $projekt->id]) }}" title="Unterschrift ansehen">{{ ['sicherheit'=>'Sicherheit','foto'=>'Foto','hygiene'=>'Hygiene'][$art->value] }}: {{ $st }} ›</a>
+    @else <span class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','nicht erteilt'=>'info','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$st] }}">{{ ['sicherheit'=>'Sicherheit','foto'=>'Foto','hygiene'=>'Hygiene'][$art->value] }}: {{ $st }}</span> @endif
     @if($n && $n->dokument_pfad)@can('projekt-nachweise-senden', $projekt)<a class="btn" href="{{ route('nachweise.dokument', $n) }}" title="Dokument">PDF</a>@endcan
      @can('nachweise_senden')<form method="post" action="{{ route('nachweise.widerruf', $n) }}">@csrf @method('PATCH')<button title="Widerruf markieren oder zurücknehmen">{{ $n->widerrufen_am ? 'Widerruf aufheben' : 'Widerruf' }}</button></form>@endcan @endif
     @can('projekt-vor-ort', $projekt) @if($st !== 'unterschrieben' && $z['person']->braucht($art))<form method="post" action="{{ route('vorort.anlegen') }}">@csrf<input type="hidden" name="person_id" value="{{ $z['person']->id }}"><input type="hidden" name="art" value="{{ $art->value }}"><input type="hidden" name="projekt_id" value="{{ $projekt->id }}"><button title="Vor Ort unterschreiben lassen" style="padding:4px 10px">Vor Ort</button></form>@endif @endcan</span>

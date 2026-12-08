@@ -23,7 +23,7 @@
  @endauth
  <button type="button" class="thema" id="thema" title="Hell oder dunkel umschalten" aria-label="Hell oder dunkel umschalten">◐</button>
 </div>
-@auth<a class="fb" href="{{ route('feedback.formular', ['seite' => '/'.request()->path()]) }}" title="Fehler melden oder etwas vorschlagen" aria-label="Rückmeldung geben"><span class="t">Rückmeldung</span></a>@endauth
+@auth @unless(request()->routeIs('vorort.formular', 'unterschrift.*'))<a class="fb" href="{{ route('feedback.formular', ['seite' => '/'.request()->path()]) }}" title="Fehler melden oder etwas vorschlagen" aria-label="Rückmeldung geben"><span class="t">Rückmeldung</span></a>@endunless @endauth
 <main>@if(session('hinweis'))<div class="card ok">{{ session('hinweis') }}</div>@endif @yield('inhalt')</main>
 <footer class="fuss">{{ config('app.verein_name') }}@if(config('app.verein_kontakt')) · Kontakt: {{ config('app.verein_kontakt') }}@endif @if(config('app.verein_impressum_url'))· <a href="{{ config('app.verein_impressum_url') }}" target="_blank" rel="noopener">Impressum</a>@endif @if(config('app.beitritt_datenschutz_url'))· <a href="{{ config('app.beitritt_datenschutz_url') }}" target="_blank" rel="noopener">Datenschutz</a>@endif</footer>
 <script>document.getElementById("thema").onclick=function(){var h=document.documentElement,a=h.getAttribute("data-theme"),hell=a?a==="light":window.matchMedia("(prefers-color-scheme: light)").matches,n=hell?"dark":"light";h.setAttribute("data-theme",n);try{localStorage.setItem("thema",n)}catch(e){}}</script>

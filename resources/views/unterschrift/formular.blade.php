@@ -13,11 +13,17 @@
   <label class="row" style="border:0"><input type="checkbox" name="gelesen" id="gelesen" value="1" @checked(old('gelesen'))> <span>Ich habe den Text{{ $n->hinweise_gerendert ? ' und die Hinweise' : '' }} gelesen und verstanden.</span></label>
   @if($n->person->minderjaehrig())<label class="row" style="border:0"><input type="checkbox" name="sorgeberechtigt" id="sorge" value="1" @checked(old('sorgeberechtigt'))> <span>Ich bin sorgeberechtigt und unterschreibe für {{ $n->person->name }}.</span></label>@endif
   @if($n->zusatzfrage_gerendert)<label class="row" style="border:0"><input type="checkbox" name="oeffentlich" value="1" @checked(old('oeffentlich'))> <span>{{ $n->zusatzfrage_gerendert }}</span></label>@endif
-  <label class="f" for="name">Name der unterschreibenden Person</label><input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name">
+  @if($nameFest ?? false)
+   <p>Es unterschreibt <b>{{ $n->person->name }}</b> selbst.</p>
+  @else
+   <label class="f" for="name">Name der unterschreibenden Person</label><input id="name" name="name" type="text" value="{{ old('name', $nameVorschlag ?? '') }}" autocomplete="{{ isset($nameFest) ? 'off' : 'name' }}">
+   @if($nameVorschlag ?? false)<p class="hint">Kein Geburtsdatum hinterlegt. Ist die Person minderjährig, hier den Namen der sorgeberechtigten Person eintragen.</p>@endif
+  @endif
   <h3 style="margin:14px 0 6px">Unterschrift</h3>
   <canvas id="c" style="width:100%;height:180px;background:#f4f5f8;border:2px dashed #9a9cab;border-radius:12px;touch-action:none"></canvas>
   <input type="hidden" name="unterschrift" id="u" value="{{ old('unterschrift') }}">
   <p class="row" style="border:0"><button type="button" id="clr">Löschen</button> <button class="primary" style="flex:1">Unterschreiben und absenden</button></p>
+  @if($n->art === 'foto')<p><button name="ablehnen" value="1" style="width:100%">Nicht einverstanden</button><span class="hint">Die Erlaubnis ist freiwillig. Dafür ist keine Unterschrift nötig.</span></p>@endif
  </form></div>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),u=document.getElementById('u');let d=false,hat=false;
@@ -29,9 +35,12 @@ c.onpointerdown=e=>{d=true;hat=true;c.setPointerCapture(e.pointerId);x.beginPath
 document.getElementById('clr').onclick=()=>{x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();hat=false;u.value=''};
 function melde(t){const f=document.getElementById('fehler');f.innerHTML='';t.forEach(z=>{const v=document.createElement('div');v.textContent=z;f.appendChild(v)});f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}
 document.getElementById('f').onsubmit=e=>{const m=[];
+ if(e.submitter&&e.submitter.name==='ablehnen'){const s=document.getElementById('sorge'),nm=document.getElementById('name');
+  if(s&&!s.checked)m.push('Bitte bestätige mit dem Häkchen, dass du sorgeberechtigt bist.');if(nm&&!nm.value.trim())m.push('Bitte trage deinen Namen ein.');
+  if(m.length){e.preventDefault();melde(m)}else if(!confirm('Wirklich festhalten, dass die Erlaubnis nicht erteilt wird?'))e.preventDefault();return}
  if(!document.getElementById('gelesen').checked)m.push('Bitte bestätige mit dem Häkchen, dass du den Text gelesen hast.');
  const s=document.getElementById('sorge');if(s&&!s.checked)m.push('Bitte bestätige mit dem Häkchen, dass du sorgeberechtigt bist.');
- if(!document.getElementById('name').value.trim())m.push('Bitte trage deinen Namen ein.');
+ const nm=document.getElementById('name');if(nm&&!nm.value.trim())m.push('Bitte trage deinen Namen ein.');
  if(!hat)m.push('Bitte unterschreibe im grauen Feld mit dem Finger oder der Maus.');
  if(m.length){e.preventDefault();melde(m);return}
  u.value=c.toDataURL('image/png')};

@@ -45,6 +45,7 @@ class Anonymisierung
                 Beitrittsantrag::whereRaw('lower(email) = ?', [mb_strtolower($person->email)])->delete();
                 Kuendigung::whereRaw('lower(email) = ?', [mb_strtolower($person->email)])->delete();
             }
+            User::where('person_id', $person->id)->update(['person_id' => null]);
             $person->update(['name' => 'Gelöschte Person '.$person->id, 'email' => null, 'geburtsdatum' => null, 'sorgeberechtigte_email' => null, 'anonymisiert_am' => now(), 'gesperrt_am' => null]);
             DatenschutzProtokoll::eintragen($user, $person->id, $aktion);
         });

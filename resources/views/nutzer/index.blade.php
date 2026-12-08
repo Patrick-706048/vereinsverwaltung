@@ -13,6 +13,16 @@
 @foreach($nutzer as $n)
  <div class="card"><header><h3>{{ $n->name }} <span class="dim">{{ $n->email }}</span></h3>
   <span class="pill {{ $n->aktiv ? 'ok' : 'bad' }}">{{ $n->aktiv ? 'aktiv' : 'gesperrt' }}</span></header>
+  @if($n->person)
+   <form method="post" action="{{ route('nutzer.person', $n) }}" class="row">@csrf @method('PATCH')<input type="hidden" name="person_wahl" value="ohne">
+    <span class="t">Person: {{ $n->person->name }}</span><button>Verknüpfung lösen</button></form>
+  @else
+   <form method="post" action="{{ route('nutzer.person', $n) }}" class="row">@csrf @method('PATCH')
+    <span class="dim">Keine Person verknüpft:</span>
+    <select name="person_wahl" required style="width:auto"><option value="">bitte wählen</option><option value="neu">neue Person anlegen</option>
+     @foreach($frei as $p)<option value="{{ $p->id }}">{{ $p->name }}{{ $p->email ? ' ('.$p->email.')' : '' }}</option>@endforeach</select>
+    <button>Verknüpfen</button></form>
+  @endif
   <form method="post" action="{{ route('nutzer.funktionen', $n) }}">@csrf @method('PATCH')
    @foreach($funktionen as $f)
     <label class="row" style="border:0;padding:3px 0"><input type="checkbox" name="funktionen[]" value="{{ $f->value }}" @checked($n->darf($f))> <span>{{ $f->bezeichnung() }}</span></label>
@@ -29,9 +39,17 @@
    <span class="hint">Zwei-Faktor: {{ $n->totp_bestaetigt_am ? 'eingerichtet' : 'noch nicht eingerichtet' }}</span></div>
  </div>
 @endforeach
-<form method="post" action="{{ route('nutzer.anlegen') }}" class="card">@csrf
+<form method="post" action="{{ route('nutzer.anlegen') }}" class="card" id="neu">@csrf
  <h3>Neuer Nutzer</h3>
- <label class="f" for="nn">Name</label><input id="nn" name="name" type="text" required>
- <label class="f" for="ne">E-Mail</label><input id="ne" name="email" type="email" required>
+ <label class="f" for="nn">Name</label><input id="nn" name="name" type="text" value="{{ old('name') }}" required>
+ <label class="f" for="ne">E-Mail</label><input id="ne" name="email" type="email" value="{{ old('email') }}" required>
+ @if(session()->has('person_abfrage'))
+  @php($passend = $frei->whereIn('id', session('person_abfrage')))
+  <p class="warn"><b>Noch nicht angelegt.</b> {{ $passend->isEmpty() ? 'Keine passende Person gefunden.' : 'Es gibt ähnliche Personen.' }} Mit welcher Person gehört dieser Nutzer zusammen?</p>
+  <label class="f" for="pw">Person</label><select id="pw" name="person_wahl" required><option value="">bitte wählen</option>
+   @if($passend->isNotEmpty())<optgroup label="Passend">@foreach($passend as $p)<option value="{{ $p->id }}">{{ $p->name }}{{ $p->email ? ' ('.$p->email.')' : '' }}</option>@endforeach</optgroup>@endif
+   <optgroup label="Sonst"><option value="neu">neue Person anlegen</option><option value="ohne">ohne Verknüpfung</option></optgroup>
+   <optgroup label="Alle freien Personen">@foreach($frei->whereNotIn('id', session('person_abfrage')) as $p)<option value="{{ $p->id }}">{{ $p->name }}{{ $p->email ? ' ('.$p->email.')' : '' }}</option>@endforeach</optgroup></select>
+ @endif
  <p><button class="primary">Anlegen</button></p></form>
 @endsection

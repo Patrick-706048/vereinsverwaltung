@@ -25,10 +25,51 @@ class NachweisController extends Controller
     {
         abort_unless(Gate::any(['nachweise_senden', 'vor_ort_unterschreiben']), 403);
         $jahr = (int) $request->query('jahr', now()->year);
-        $personen = Person::orderBy('name')->get();
         $nachweise = Nachweis::where('jahr', $jahr)->whereIn('art', ['sicherheit', 'hygiene'])->get()->groupBy('person_id');
+        // Aktiv im Jahr: an einem Projekt des Jahres beteiligt. Wer schon einen Nachweis hat, bleibt sichtbar.
+        $alle = $request->boolean('alle');
+        $personen = Person::when(! $alle, fn ($q) => $q->where(fn ($w) => $w
+            ->whereHas('projekte', fn ($p) => $p->whereYear('termin', $jahr))
+            ->orWhereIn('id', $nachweise->keys())))->orderBy('name')->get();
 
-        return view('nachweise.uebersicht', ['jahr' => $jahr, 'personen' => $personen, 'nachweise' => $nachweise]);
+        return view('nachweise.uebersicht', ['jahr' => $jahr, 'personen' => $personen, 'nachweise' => $nachweise, 'alle' => $alle]);
+    }
+
+    /** Alle Nachweise einer Person auf einer Seite, zum Einsammeln vor Ort. Projektleitung sieht nur die eigenen Projekte. */
+    public function person(Request $request, Person $person)
+    {
+        $user = $request->user();
+        $allgemein = Gate::any(['vor_ort_unterschreiben', 'nachweise_senden', 'mitglieder_verwalten']);
+        $projekte = $person->projekte()->orderByDesc('termin')->get()->filter(fn (Projekt $p) => $allgemein || $user->leitet($p->id));
+        abort_unless($allgemein || $projekte->isNotEmpty(), 403);
+
+        $nachweise = Nachweis::where('person_id', $person->id)->orderByDesc('id')->get();
+        $jahre = $projekte->toBase()->map->nachweisJahr()->push((int) now()->year)->unique()->filter(fn ($j) => $j >= now()->year)->sort();
+        $zeilen = [];
+        $zeile = function (NachweisArt $art, string $titel, ?Nachweis $n, ?Projekt $projekt, ?int $jahr, bool $offen) use ($person, $user, $allgemein) {
+            $status = $n?->status() ?? ($person->braucht($art) ? 'fehlt' : 'nicht nötig');
+
+            return ['art' => $art, 'titel' => $titel, 'n' => $n, 'status' => $status, 'projekt' => $projekt, 'jahr' => $jahr,
+                'vorOrt' => $offen && $status !== 'unterschrieben' && $person->braucht($art)
+                    && ($user->can('vor_ort_unterschreiben') || ($projekt && $user->leitet($projekt->id))),
+                'ansehen' => $n?->unterzeichnet_am && ($user->can('nachweise_senden') || (! $allgemein && $projekt))];
+        };
+        foreach ($jahre as $jahr) {
+            // Projektleitung unterschreibt Jahresnachweise über ein eigenes Projekt dieses Jahres
+            $bezug = $user->can('vor_ort_unterschreiben') ? null : $projekte->first(fn (Projekt $p) => $p->nachweisJahr() === $jahr && $user->leitet($p->id));
+            if (! $allgemein && ! $bezug) {
+                continue;
+            }
+            foreach ([NachweisArt::Sicherheit, NachweisArt::Hygiene] as $art) {
+                $zeilen[] = $zeile($art, $art->bezeichnung().' '.$jahr, $nachweise->first(fn ($n) => $n->art === $art->value && (int) $n->jahr === $jahr), $bezug, $jahr, true);
+            }
+        }
+        foreach ($projekte as $p) {
+            $zeilen[] = $zeile(NachweisArt::Foto, NachweisArt::Foto->bezeichnung().': '.$p->name,
+                $nachweise->first(fn ($n) => $n->art === 'foto' && $n->projekt_id === $p->id), $p, null, $p->nachweisJahr() >= now()->year);
+        }
+
+        return view('nachweise.person', ['person' => $person, 'zeilen' => $zeilen]);
     }
 
     public function senden(Request $request, Projekt $projekt, NachweisService $dienst): RedirectResponse
@@ -38,11 +79,11 @@ class NachweisController extends Controller
         $art = NachweisArt::from($d['art']);
         $ids = $d['personen'] ?? $projekt->beteiligte()->pluck('personen.id')->all();
         $personen = $projekt->beteiligte()->whereIn('personen.id', $ids)->get()->filter(fn (Person $p) => $p->braucht($art));
-        $zaehler = ['gesendet' => 0, 'bereits' => 0];
+        $zaehler = ['gesendet' => 0, 'bereits' => 0, 'abgelehnt' => 0];
         $ohne = [];
         foreach ($personen as $p) {
             try {
-                $r = $dienst->einladen($p, $art, $projekt);
+                $r = $dienst->einladen($p, $art, $projekt, $projekt->nachweisJahr());
             } catch (RuntimeException $e) {
                 return back()->withErrors(['nachweis' => $e->getMessage()]);
             } catch (Throwable $e) {
@@ -53,7 +94,7 @@ class NachweisController extends Controller
             }
             $r === 'keine_adresse' ? $ohne[] = $p->name.' (keine Adresse)' : $zaehler[$r]++;
         }
-        $text = "{$art->bezeichnung()}: {$zaehler['gesendet']} gesendet, {$zaehler['bereits']} schon unterschrieben.".($ohne ? ' Nicht erreicht: '.implode(', ', $ohne).'.' : '');
+        $text = "{$art->bezeichnung()}: {$zaehler['gesendet']} gesendet, {$zaehler['bereits']} schon unterschrieben.".($zaehler['abgelehnt'] ? " {$zaehler['abgelehnt']} nicht erteilt." : '').($ohne ? ' Nicht erreicht: '.implode(', ', $ohne).'.' : '');
 
         return back()->with('hinweis', $text);
     }
@@ -72,6 +113,9 @@ class NachweisController extends Controller
     /** Zurück ins Projekt, aus dem unterschrieben wurde, sonst in die Übersicht. */
     private function nachVorOrt(Nachweis $n): string
     {
+        if (session('vorort_person') === (int) $n->person_id) {
+            return route('nachweise.person', $n->person_id); // vom Personenblatt aus: gleich die nächste Unterschrift
+        }
         $id = $n->projekt_id ?? session('vorort_projekt');
         if (! $id && ! request()->user()->can('vor_ort_unterschreiben')) {
             $id = request()->user()->leitetProjektMit($n->person_id)?->id;
@@ -80,20 +124,30 @@ class NachweisController extends Controller
         return $id ? route('projekte.show', $id) : route('nachweise.uebersicht');
     }
 
+    /** Nur mit bekanntem Geburtsdatum: ohne Datum könnte die Person minderjährig sein. */
+    private function volljaehrig(Person $p): bool
+    {
+        return $p->geburtsdatum !== null && ! $p->minderjaehrig();
+    }
+
     public function vorOrtAnlegen(Request $request, NachweisService $dienst): RedirectResponse
     {
-        $d = $request->validate(['person_id' => ['required', 'exists:personen,id'], 'art' => ['required', Rule::enum(NachweisArt::class)], 'projekt_id' => ['nullable', 'exists:projekte,id']]);
+        $d = $request->validate(['person_id' => ['required', 'exists:personen,id'], 'art' => ['required', Rule::enum(NachweisArt::class)], 'projekt_id' => ['nullable', 'exists:projekte,id'],
+            'jahr' => ['nullable', 'integer', 'between:'.now()->year.','.(now()->year + 1)]]);
         if (! $request->user()->can('vor_ort_unterschreiben')) {
             $projekt = Projekt::find($d['projekt_id'] ?? null);
             abort_unless($projekt && $request->user()->leitet($projekt->id) && $projekt->beteiligte()->whereKey($d['person_id'])->exists(), 403);
         }
         try {
-            $n = $dienst->fuerVorOrt(Person::findOrFail($d['person_id']), NachweisArt::from($d['art']), isset($d['projekt_id']) ? Projekt::find($d['projekt_id']) : null);
+            $projekt = isset($d['projekt_id']) ? Projekt::find($d['projekt_id']) : null;
+            // Aus dem Projekt zählt dessen Jahr, aus der Übersicht das angezeigte Jahr
+            $n = $dienst->fuerVorOrt(Person::findOrFail($d['person_id']), NachweisArt::from($d['art']), $projekt, $projekt?->nachweisJahr() ?? (isset($d['jahr']) ? (int) $d['jahr'] : null));
         } catch (RuntimeException $e) {
             return back()->withErrors(['nachweis' => $e->getMessage()]);
         }
 
         $request->session()->put('vorort_projekt', $d['projekt_id'] ?? null); // dorthin geht es nach der Unterschrift zurück
+        $request->session()->put('vorort_person', $request->boolean('vom_blatt') ? (int) $d['person_id'] : null);
 
         return redirect()->route('vorort.formular', $n);
     }
@@ -102,18 +156,36 @@ class NachweisController extends Controller
     {
         abort_unless($this->darfBeiNachweis($nachweis, 'vor_ort_unterschreiben'), 403);
         // Zurück-Taste oder erneutes Öffnen nach der Unterschrift: kein Fehler, sondern zurück zur Liste.
-        if ($nachweis->status() !== 'offen') {
+        if (! in_array($nachweis->status(), ['offen', 'nicht erteilt'], true)) {
             return redirect($this->nachVorOrt($nachweis))->with('hinweis', $nachweis->unterzeichnet_am
                 ? 'Für '.$nachweis->person->name.' ist die Unterschrift schon gespeichert.'
                 : 'Diese Seite ist abgelaufen. Bitte noch einmal auf „Vor Ort“ tippen.');
         }
 
-        return view('unterschrift.formular', ['n' => $nachweis->load('person', 'projekt', 'text'), 'aktion' => route('vorort.absenden', $nachweis)]);
+        return view('unterschrift.formular', ['n' => $nachweis->load('person', 'projekt', 'text'), 'aktion' => route('vorort.absenden', $nachweis),
+            'nameFest' => $this->volljaehrig($nachweis->person), 'nameVorschlag' => $nachweis->person->geburtsdatum ? null : $nachweis->person->name]);
     }
 
     public function vorOrtAbsenden(Request $request, Nachweis $nachweis, NachweisService $dienst)
     {
         abort_unless($this->darfBeiNachweis($nachweis, 'vor_ort_unterschreiben'), 403);
+        // Volljährige unterschreiben nur selbst: der Name steht fest und muss nicht eingetippt werden.
+        if ($this->volljaehrig($nachweis->person)) {
+            $request->merge(['name' => $nachweis->person->name]);
+        }
+        if ($request->boolean('ablehnen')) {
+            $a = $request->validate(['name' => ['required', 'string', 'max:120']]);
+            if ($nachweis->person->minderjaehrig() && ! $request->boolean('sorgeberechtigt')) {
+                return back()->withErrors(['sorgeberechtigt' => 'Bei Minderjährigen entscheidet eine sorgeberechtigte Person.'])->withInput();
+            }
+            try {
+                $dienst->ablehnen($nachweis, $a['name'], $request->boolean('sorgeberechtigt'), 'vor_ort', $request->user());
+            } catch (RuntimeException $e) {
+                return back()->withErrors(['unterschrift' => $e->getMessage()])->withInput();
+            }
+
+            return redirect($this->nachVorOrt($nachweis))->with('hinweis', 'Gespeichert: '.$nachweis->person->name.' hat die Erlaubnis nicht erteilt.');
+        }
         $d = $request->validate(UnterschriftController::regeln());
         if ($nachweis->person->minderjaehrig() && ! $request->boolean('sorgeberechtigt')) {
             return back()->withErrors(['sorgeberechtigt' => 'Bei Minderjährigen unterschreibt eine sorgeberechtigte Person.'])->withInput();

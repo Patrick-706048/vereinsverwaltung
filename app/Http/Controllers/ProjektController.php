@@ -47,7 +47,7 @@ class ProjektController extends Controller
             'erledigt' => $aufgaben->filter->erledigt()->count(),
             'nutzer' => User::orderBy('name')->get(['id', 'name']),
             'personen' => \App\Models\Person::orderBy('name')->get(['id', 'name']),
-            'matrix' => Gate::any(['projekt-nachweise-senden', 'projekt-vor-ort'], $projekt) ? app(\App\Services\NachweisService::class)->matrix($projekt, (int) now()->year) : null,
+            'matrix' => Gate::any(['projekt-nachweise-senden', 'projekt-vor-ort'], $projekt) ? app(\App\Services\NachweisService::class)->matrix($projekt, $projekt->nachweisJahr()) : null,
         ]);
     }
 

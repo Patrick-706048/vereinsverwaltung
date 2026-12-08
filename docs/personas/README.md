@@ -26,5 +26,6 @@ Erfundene Personen entsprechend den Rollen im Verein ([ROLLEN.md](../ROLLEN.md))
 | [susanne.md](susanne.md) | Schriftführung | Desktop, wenig Technikerfahrung |
 | [karl.md](karl.md) | Kasse | Laptop |
 | [berta.md](berta.md) | Beisitz | Handy |
+| [paula.md](paula.md) | Projektleitung ohne Vorstandsamt | Handy |
 | [maria.md](maria.md) | Projektbeteiligte, Mutter einer Minderjährigen (Einmal-Link) | Handy |
 | [dieter.md](dieter.md) | Interessent und Austretender (öffentliche Seiten) | Handy und Desktop |

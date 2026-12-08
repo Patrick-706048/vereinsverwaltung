@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Funktion;
+use App\Models\Person;
 use App\Models\User;
 use App\Support\Passwort;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class NutzerController extends Controller
 {
@@ -16,17 +19,65 @@ class NutzerController extends Controller
     {
         Gate::authorize('rechte_verwalten');
 
-        return view('nutzer.index', ['nutzer' => User::orderBy('name')->get(), 'funktionen' => Funktion::cases()]);
+        return view('nutzer.index', ['nutzer' => User::with('person')->orderBy('name')->get(), 'funktionen' => Funktion::cases(), 'frei' => Person::verknuepfbar()->orderBy('name')->get()]);
     }
 
     public function anlegen(Request $request): RedirectResponse
     {
         Gate::authorize('rechte_verwalten');
-        $d = $request->validate(['name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'max:190', 'unique:users,email']]);
-        $pw = Passwort::erzeugen();
-        User::create($d + ['password' => $pw, 'funktionen' => [], 'muss_passwort_aendern' => true]);
+        $d = $request->validate(['name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+            'person_wahl' => ['nullable', 'string', 'max:20']]);
+        $wahl = (string) ($d['person_wahl'] ?? '');
+        unset($d['person_wahl']);
 
-        return back()->with('neues_passwort', ['name' => $d['name'], 'passwort' => $pw]);
+        if ($wahl === '') {
+            $name = mb_strtolower(trim($d['name']));
+            $mail = mb_strtolower($d['email']);
+            $gleich = fn (?string $a, string $b) => mb_strtolower(trim((string) $a)) === $b;
+            // Vergleich in PHP, damit auch Umlaute unabhängig von der Datenbank gleich behandelt werden
+            $treffer = Person::verknuepfbar()->get()->filter(fn (Person $p) => $gleich($p->name, $name) || $gleich($p->email, $mail));
+            $einer = $treffer->count() === 1 ? $treffer->first() : null;
+            if (! $einer || ! $gleich($einer->name, $name) || ! $gleich($einer->email, $mail)) {
+                // direkt zum Formular springen, es steht unter der Nutzerliste
+                return redirect()->to(route('nutzer.index').'#neu')->withInput()->with('person_abfrage', $treffer->pluck('id')->all());
+            }
+            $wahl = (string) $einer->id;
+        }
+
+        $pw = Passwort::erzeugen();
+        $person = DB::transaction(function () use ($d, $wahl, $pw) {
+            $person = $this->personZurWahl($wahl, $d['name'], $d['email']);
+            User::create($d + ['password' => $pw, 'funktionen' => [], 'muss_passwort_aendern' => true, 'person_id' => $person?->id]);
+
+            return $person;
+        });
+
+        return back()->with('neues_passwort', ['name' => $d['name'], 'passwort' => $pw])
+            ->with('hinweis', $person ? 'Nutzer angelegt und mit der Person „'.$person->name.'“ verknüpft.' : 'Nutzer ohne Verknüpfung angelegt.');
+    }
+
+    /** Verknüpft einen vorhandenen Nutzer nachträglich oder löst die Verknüpfung. */
+    public function person(Request $request, User $user): RedirectResponse
+    {
+        Gate::authorize('rechte_verwalten');
+        $wahl = $request->validate(['person_wahl' => ['required', 'string', 'max:20']])['person_wahl'];
+        DB::transaction(fn () => $user->update(['person_id' => $this->personZurWahl($wahl, $user->name, $user->email)?->id]));
+
+        return back()->with('hinweis', 'Verknüpfung von '.$user->name.' gespeichert.');
+    }
+
+    /** „ohne“, „neu“ oder die Nummer einer noch freien Person. */
+    private function personZurWahl(string $wahl, string $name, string $email): ?Person
+    {
+        if ($wahl === 'ohne') {
+            return null;
+        }
+        if ($wahl === 'neu') {
+            return Person::create(['name' => $name, 'email' => $email, 'ist_mitglied' => false]);
+        }
+
+        return Person::verknuepfbar()->find((int) $wahl)
+            ?? throw ValidationException::withMessages(['person_wahl' => 'Diese Person kann nicht verknüpft werden.']);
     }
 
     public function funktionen(Request $request, User $user): RedirectResponse

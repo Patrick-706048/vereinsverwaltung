@@ -26,9 +26,11 @@ class UnterschriftController extends Controller
         $n = $this->finden($token);
         if (! $n || $n->status() !== 'offen') {
             $kontakt = config('app.verein_kontakt');
-            $text = $n && $n->status() === 'unterschrieben'
-                ? 'Diese Unterschrift wurde bereits abgegeben, vielen Dank. Wir haben dir per E-Mail '.($n->artEnum()->kopieAnPerson() ? 'eine Kopie' : 'eine Bestätigung').' geschickt. Du musst nichts weiter tun.'
-                : 'Dieser Link ist nicht (mehr) gültig, vielleicht ist er abgelaufen.'.($kontakt ? ' Bitte wende dich an: '.$kontakt.'.' : ' Bitte wende dich an den Vorstand des Vereins.');
+            $text = match ($n?->status()) {
+                'unterschrieben' => 'Diese Unterschrift wurde bereits abgegeben, vielen Dank. Wir haben dir per E-Mail '.($n->artEnum()->kopieAnPerson() ? 'eine Kopie' : 'eine Bestätigung').' geschickt. Du musst nichts weiter tun.',
+                'nicht erteilt' => 'Deine Entscheidung ist gespeichert: Die Erlaubnis wurde nicht erteilt. Du musst nichts weiter tun.',
+                default => 'Dieser Link ist nicht (mehr) gültig, vielleicht ist er abgelaufen.'.($kontakt ? ' Bitte wende dich an: '.$kontakt.'.' : ' Bitte wende dich an den Vorstand des Vereins.'),
+            };
 
             return response()->view('unterschrift.hinweis', ['text' => $text], 410);
         }
@@ -41,6 +43,19 @@ class UnterschriftController extends Controller
         $n = $this->finden($token);
         if (! $n || $n->status() !== 'offen') {
             return response()->view('unterschrift.hinweis', ['text' => 'Dieser Link ist nicht mehr gültig.'], 410);
+        }
+        if ($request->boolean('ablehnen')) {
+            $a = $request->validate(['name' => ['required', 'string', 'max:120']]);
+            if ($n->person->minderjaehrig() && ! $request->boolean('sorgeberechtigt')) {
+                return back()->withErrors(['sorgeberechtigt' => 'Bei Minderjährigen entscheidet eine sorgeberechtigte Person.'])->withInput();
+            }
+            try {
+                $dienst->ablehnen($n, $a['name'], $request->boolean('sorgeberechtigt'), 'link');
+            } catch (RuntimeException $e) {
+                return back()->withErrors(['unterschrift' => $e->getMessage()])->withInput();
+            }
+
+            return view('unterschrift.hinweis', ['text' => 'Gespeichert: Du hast die Foto- und Videoerlaubnis nicht erteilt. Dir entsteht dadurch kein Nachteil. Du kannst dieses Fenster jetzt schließen.']);
         }
         $d = $request->validate(self::regeln());
         if ($n->person->minderjaehrig() && ! $request->boolean('sorgeberechtigt')) {

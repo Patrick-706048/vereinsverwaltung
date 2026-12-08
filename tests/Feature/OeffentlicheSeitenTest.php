@@ -60,7 +60,7 @@ class OeffentlicheSeitenTest extends TestCase
         $projekt->beteiligte()->attach(\App\Models\Person::create(['name' => 'Gast Person']));
         $beisitz = \App\Models\User::factory()->mitZweiFaktor()->create(['funktionen' => ['aufgaben_bearbeiten', 'belege_erfassen', 'vor_ort_unterschreiben']]);
         $this->actingAs($beisitz)->get("/projekte/{$projekt->id}")->assertOk()->assertSee('Nachweise der Beteiligten')->assertSee('Vor Ort')->assertDontSee('Fotoerlaubnis senden', false)->assertDontSee('Foto- und Videoerlaubnis senden');
-        $this->actingAs($beisitz)->get('/nachweise')->assertOk()->assertSee('Gast Person')->assertDontSee('Texte bearbeiten');
+        $this->actingAs($beisitz)->get('/nachweise?jahr='.$projekt->nachweisJahr())->assertOk()->assertSee('Gast Person')->assertDontSee('Texte bearbeiten');
         $this->actingAs($beisitz)->get('/nachweise/texte')->assertForbidden();
         $this->actingAs($beisitz)->get('/start')->assertOk()->assertSee('Vor Ort unterschreiben lassen');
     }

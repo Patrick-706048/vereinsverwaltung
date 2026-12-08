@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DatenschutzProtokoll;
 use App\Mail\LoeschungBestaetigt;
 use App\Services\Anonymisierung;
+use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 use App\Models\Kuendigung;
@@ -43,10 +44,11 @@ class DatenschutzController extends Controller
             'erstellt_am' => now()->toIso8601String(),
             'verein' => config('app.verein_name'),
             'person' => $person->only(['id', 'name', 'email', 'ist_mitglied', 'mitwirkung', 'bewirtung', 'geburtsdatum', 'sorgeberechtigte_email', 'austritt_zum', 'created_at']),
+            'login' => User::where('person_id', $person->id)->first()?->only(['name', 'email', 'created_at']),
             'projekte' => $person->projekte()->get(['projekte.id', 'name', 'termin'])->map->only(['name', 'termin'])->all(),
             'nachweise' => Nachweis::with('projekt:id,name')->where('person_id', $person->id)->get()->map(fn ($n) => [
                 'art' => $n->art, 'projekt' => $n->projekt?->name, 'jahr' => $n->jahr, 'status' => $n->status(), 'unterzeichnet_am' => $n->unterzeichnet_am?->toIso8601String(),
-                'unterzeichner' => $n->unterzeichner_name, 'weg' => $n->weg, 'widerrufen_am' => $n->widerrufen_am?->toIso8601String()])->all(),
+                'unterzeichner' => $n->unterzeichner_name, 'weg' => $n->weg, 'widerrufen_am' => $n->widerrufen_am?->toIso8601String(), 'nicht_erteilt_am' => $n->abgelehnt_am?->toIso8601String()])->all(),
             'beitrittsantraege' => $mail ? Beitrittsantrag::whereRaw('lower(email) = ?', [$mail])->get(['name', 'email', 'strasse', 'plz', 'ort', 'geburtsdatum', 'status', 'created_at'])->all() : [],
             'kuendigungen' => $mail ? Kuendigung::whereRaw('lower(email) = ?', [$mail])->get(['name', 'email', 'grund', 'status', 'austritt_zum', 'bestaetigt_am'])->all() : [],
         ];

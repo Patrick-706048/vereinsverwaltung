@@ -30,7 +30,7 @@ class DatenschutzAufraeumen extends Command
         // Kündigungsanträge werden nie automatisch gelöscht.
         $z['Unbestätigte Beitrittsanträge'] = $loesche(Beitrittsantrag::whereNull('bestaetigt_am')->where('created_at', '<', now()->subDays($f['unbestaetigte_beitritte_tage'])));
         $z['Abgelehnte Beitrittsanträge'] = $loesche(Beitrittsantrag::where('status', 'abgelehnt')->where('bearbeitet_am', '<', now()->subMonths($f['abgelehnte_antraege_monate'])));
-        $z['Abgelaufene offene Nachweise'] = $loesche(Nachweis::whereNull('unterzeichnet_am')->where('gueltig_bis', '<', now()->subDays($f['offene_nachweise_nach_ablauf_tage'])));
+        $z['Abgelaufene offene Nachweise'] = $loesche(Nachweis::whereNull('unterzeichnet_am')->whereNull('abgelehnt_am')->where('gueltig_bis', '<', now()->subDays($f['offene_nachweise_nach_ablauf_tage'])));
 
         $abgelaufen = Nachweis::whereNotNull('unterzeichnet_am')->get()->filter(fn ($n) => $n->aufbewahrungBis()->isPast());
         if (! $t) {

@@ -8,10 +8,11 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'funktionen', 'aktiv', 'muss_passwort_aendern'])]
+#[Fillable(['name', 'email', 'password', 'funktionen', 'aktiv', 'muss_passwort_aendern', 'person_id'])]
 #[Hidden(['password', 'remember_token', 'totp_secret', 'totp_wiederherstellung'])]
 class User extends Authenticatable
 {
@@ -35,6 +36,11 @@ class User extends Authenticatable
             'totp_bestaetigt_am' => 'datetime',
             'totp_wiederherstellung' => 'encrypted:array',
         ];
+    }
+
+    public function person(): BelongsTo
+    {
+        return $this->belongsTo(Person::class);
     }
 
     public function darf(Funktion $funktion): bool

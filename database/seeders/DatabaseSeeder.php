@@ -59,6 +59,9 @@ class DatabaseSeeder extends Seeder
                 'funktionen' => array_map(fn ($f) => $f->value, config('rollen.'.$rolle.'.funktionen'))]);
         }
 
+        $paula = User::create(['name' => 'Paula Leitung', 'email' => 'paula@example.test', 'password' => 'test-passwort-1', 'totp_secret' => 'JBSWY3DPEHPK3PXP', 'totp_bestaetigt_am' => now(), 'funktionen' => []]);
+        $projekt->update(['leitung_user_id' => $paula->id]);
+
         $technik = Bereich::create(['projekt_id' => $projekt->id, 'name' => 'Technik und Sicherheit', 'verantwortlich_user_id' => $rollen['vorstand2']->id]);
         $kasse = Bereich::create(['projekt_id' => $projekt->id, 'name' => 'Kasse und Finanzen', 'verantwortlich_user_id' => $rollen['kasse']->id]);
         $buehne = Bereich::create(['projekt_id' => $projekt->id, 'name' => 'Bühne und Kulisse', 'verantwortlich_user_id' => $rollen['beisitz']->id]);

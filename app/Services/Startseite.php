@@ -65,20 +65,21 @@ class Startseite
     /** Stand der drei Nachweise für die Beteiligten des Projekts. */
     public function nachweisStand(Projekt $p): array
     {
-        $zeilen = app(NachweisService::class)->matrix($p, (int) now()->year);
+        $zeilen = app(NachweisService::class)->matrix($p, $p->nachweisJahr());
         $aus = [];
         foreach (NachweisArt::cases() as $art) {
-            $ok = $offen = $fehlt = 0;
+            $ok = $offen = $fehlt = $nein = 0;
             $noetig = array_filter($zeilen, fn ($z) => $z['person']->braucht($art));
             foreach ($noetig as $z) {
                 $n = $z['stand'][$art->value];
                 match ($n?->status()) {
                     'unterschrieben' => $ok++,
+                    'nicht erteilt' => $nein++,
                     'offen' => $offen++,
                     default => $fehlt++,
                 };
             }
-            $aus[$art->value] = ['art' => $art, 'ok' => $ok, 'offen' => $offen, 'fehlt' => $fehlt, 'gesamt' => count($noetig)];
+            $aus[$art->value] = ['art' => $art, 'ok' => $ok, 'nein' => $nein, 'offen' => $offen, 'fehlt' => $fehlt, 'gesamt' => count($noetig)];
         }
 
         return $aus;
@@ -126,16 +127,16 @@ class Startseite
             if ($p) {
                 foreach ($this->nachweisStand($p) as $s) {
                     $z[] = $zeile($s['art']->bezeichnung().': noch ohne Unterschrift', $s['fehlt'] + $s['offen'], $punkt($s['fehlt'] + $s['offen']), route('projekte.show', $p),
-                        $s['ok'].' von '.$s['gesamt'].' unterschrieben'.($s['offen'] ? ', '.$s['offen'].' Link(s) unterwegs' : ''));
+                        $s['ok'].' von '.$s['gesamt'].' unterschrieben'.($s['nein'] ? ', '.$s['nein'].' nicht erteilt' : '').($s['offen'] ? ', '.$s['offen'].' Link(s) unterwegs' : ''));
                 }
             }
             if ($u->can('vor_ort_unterschreiben') && $p) {
-                $ohne = collect(app(NachweisService::class)->matrix($p, (int) now()->year))->filter(fn ($zl) => $zl['person']->mitwirkung && ($zl['stand']['sicherheit']?->status()) !== 'unterschrieben')->count();
-                $z[] = $zeile('Vor Ort unterschreiben lassen', $ohne, $ohne ? 'info' : 'ok', route('nachweise.uebersicht'), 'Beteiligte ohne Sicherheitsunterweisung dieses Jahr, Knopf „Vor Ort“ bei der Person');
+                $ohne = collect(app(NachweisService::class)->matrix($p, $p->nachweisJahr()))->filter(fn ($zl) => $zl['person']->mitwirkung && ($zl['stand']['sicherheit']?->status()) !== 'unterschrieben')->count();
+                $z[] = $zeile('Vor Ort unterschreiben lassen', $ohne, $ohne ? 'info' : 'ok', route('projekte.show', $p), 'Beteiligte ohne Sicherheitsunterweisung im Projektjahr, Knopf „Vor Ort“ bei der Person');
             }
-            $alt = Nachweis::whereNull('unterzeichnet_am')->whereNotNull('gesendet_am')->where('gesendet_am', '<', now()->subDays(7))->where('gueltig_bis', '>', now())->count();
+            $alt = Nachweis::whereNull('unterzeichnet_am')->whereNull('abgelehnt_am')->whereNotNull('gesendet_am')->where('gesendet_am', '<', now()->subDays(7))->where('gueltig_bis', '>', now())->count();
             $z[] = $zeile('Einladungen seit über 7 Tagen unbeantwortet', $alt, $punkt($alt), route('nachweise.uebersicht'), 'Erinnerung per Hand oder vor Ort unterschreiben lassen');
-            $abgelaufen = Nachweis::whereNull('unterzeichnet_am')->where('gueltig_bis', '<', now())->count();
+            $abgelaufen = Nachweis::whereNull('unterzeichnet_am')->whereNull('abgelehnt_am')->where('gueltig_bis', '<', now())->count();
             $z[] = $zeile('Abgelaufene Links', $abgelaufen, $punkt($abgelaufen, 'bad'), route('nachweise.uebersicht'), 'Neu senden');
             $g['Nachweise'] = $z;
         }

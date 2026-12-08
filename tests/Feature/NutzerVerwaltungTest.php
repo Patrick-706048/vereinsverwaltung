@@ -25,7 +25,7 @@ class NutzerVerwaltungTest extends TestCase
     public function test_anlegen_erzeugt_einmaliges_passwort_und_erzwingt_wechsel(): void
     {
         $admin = $this->verwalter();
-        $r = $this->actingAs($admin)->post('/nutzer', ['name' => 'Neu Person', 'email' => 'neu@example.test']);
+        $r = $this->actingAs($admin)->post('/nutzer', ['name' => 'Neu Person', 'email' => 'neu@example.test', 'person_wahl' => 'ohne']);
         $r->assertSessionHas('neues_passwort');
         $pw = session('neues_passwort.passwort');
         $this->assertMatchesRegularExpression('/^[a-hjkmnp-xz2-9]{12}$/', $pw);

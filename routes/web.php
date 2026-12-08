@@ -84,6 +84,7 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::get('/nachweise/texte', [NachweisController::class, 'texte'])->name('nachweise.texte');
     Route::post('/nachweise/texte/{art}', [NachweisController::class, 'texteSpeichern'])->name('nachweise.texte.speichern');
     Route::post('/projekte/{projekt}/nachweise/senden', [NachweisController::class, 'senden'])->name('nachweise.senden');
+    Route::get('/nachweise/person/{person}', [NachweisController::class, 'person'])->name('nachweise.person');
     Route::post('/nachweise/vor-ort', [NachweisController::class, 'vorOrtAnlegen'])->name('vorort.anlegen');
     Route::get('/nachweise/{nachweis}/vor-ort', [NachweisController::class, 'vorOrtFormular'])->name('vorort.formular');
     Route::post('/nachweise/{nachweis}/vor-ort', [NachweisController::class, 'vorOrtAbsenden'])->name('vorort.absenden');
@@ -93,6 +94,7 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::patch('/nachweise/{nachweis}/widerruf', [NachweisController::class, 'widerruf'])->name('nachweise.widerruf');
     Route::get('/nutzer', [NutzerController::class, 'index'])->name('nutzer.index');
     Route::post('/nutzer', [NutzerController::class, 'anlegen'])->name('nutzer.anlegen');
+    Route::patch('/nutzer/{user}/person', [NutzerController::class, 'person'])->name('nutzer.person');
     Route::patch('/nutzer/{user}/funktionen', [NutzerController::class, 'funktionen'])->name('nutzer.funktionen');
     Route::post('/nutzer/{user}/rolle', [NutzerController::class, 'rolle'])->name('nutzer.rolle');
     Route::patch('/nutzer/{user}/aktiv', [NutzerController::class, 'aktiv'])->name('nutzer.aktiv');

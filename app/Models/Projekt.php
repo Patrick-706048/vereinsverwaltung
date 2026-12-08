@@ -38,6 +38,12 @@ class Projekt extends Model
         return $this->belongsToMany(Person::class, 'projekt_person');
     }
 
+    /** Jahresnachweise (Sicherheit, Hygiene) zählen für das Jahr des Projekttermins. */
+    public function nachweisJahr(): int
+    {
+        return (int) ($this->termin?->year ?? now()->year);
+    }
+
     /** Tage bis zum Termin, negativ nach dem Termin. */
     public function tageBisTermin(): int
     {

@@ -42,7 +42,7 @@ class NachweisService
     /** Legt einen Nachweis an oder erneuert den offenen und gibt ihn mit dem Klartext-Token zurück. Null, wenn nichts zu tun ist. */
     public function vorbereiten(Person $person, NachweisArt $art, ?Projekt $projekt, ?int $jahr = null): ?array
     {
-        $jahr ??= (int) now()->year;
+        $jahr ??= $projekt?->nachweisJahr() ?? (int) now()->year;
         if ($person->gesperrt_am) {
             throw new RuntimeException($person->name.' ist gesperrt (Löschung beantragt), es werden keine Nachweise mehr angelegt.');
         }
@@ -72,6 +72,9 @@ class NachweisService
             return 'bereits';
         }
         [$nachweis, $token] = $paar;
+        if ($nachweis->abgelehnt_am) {
+            return 'abgelehnt'; // wer abgelehnt hat, wird nicht erneut angeschrieben
+        }
         $adresse = $person->empfaenger();
         if (! $adresse) {
             return 'keine_adresse';
@@ -83,9 +86,9 @@ class NachweisService
     }
 
     /** Vor-Ort-Nachweis: legt einen offenen Nachweis ohne Mail an. */
-    public function fuerVorOrt(Person $person, NachweisArt $art, ?Projekt $projekt): Nachweis
+    public function fuerVorOrt(Person $person, NachweisArt $art, ?Projekt $projekt, ?int $jahr = null): Nachweis
     {
-        $paar = $this->vorbereiten($person, $art, $projekt);
+        $paar = $this->vorbereiten($person, $art, $projekt, $jahr);
         if ($paar === null) {
             throw new RuntimeException('Für diese Person liegt schon eine gültige Unterschrift vor.');
         }
@@ -94,16 +97,26 @@ class NachweisService
         return $paar[0];
     }
 
+    /** Die Fotoerlaubnis ist freiwillig: ein Nein wird festgehalten, ohne Unterschrift und ohne Dokument. */
+    public function ablehnen(Nachweis $nachweis, string $name, bool $sorgeberechtigt, string $weg, ?User $erfasstVon = null): void
+    {
+        if ($nachweis->artEnum() !== NachweisArt::Foto || ! in_array($nachweis->status(), ['offen', 'nicht erteilt'], true)) {
+            throw new RuntimeException('Hier kann nichts abgelehnt werden.');
+        }
+        $nachweis->update(['abgelehnt_am' => now(), 'unterzeichner_name' => $name, 'sorgeberechtigt' => $sorgeberechtigt, 'weg' => $weg, 'erfasst_von_user_id' => $erfasstVon?->id]);
+    }
+
     /** Prüft und speichert die Unterschrift, erzeugt das Dokument und verschickt Kopie oder Bestätigung. */
     public function unterzeichnen(Nachweis $nachweis, string $name, string $pngDataUrl, bool $sorgeberechtigt, ?bool $oeffentlich, string $weg, ?User $erfasstVon = null): void
     {
-        if ($nachweis->status() !== 'offen') {
+        // „nicht erteilt“ darf sich die Person vor Ort noch anders überlegen
+        if (! in_array($nachweis->status(), ['offen', 'nicht erteilt'], true)) {
             throw new RuntimeException('Dieser Nachweis kann nicht mehr unterschrieben werden.');
         }
         $png = $this->pngPruefen($pngDataUrl);
         $pfad = "nachweise/unterschriften/{$nachweis->id}.png";
         Storage::disk('local')->put($pfad, $png);
-        $nachweis->update(['unterzeichnet_am' => now(), 'unterzeichner_name' => $name, 'sorgeberechtigt' => $sorgeberechtigt,
+        $nachweis->update(['unterzeichnet_am' => now(), 'abgelehnt_am' => null, 'unterzeichner_name' => $name, 'sorgeberechtigt' => $sorgeberechtigt,
             'zustimmung_oeffentlich' => $oeffentlich, 'weg' => $weg, 'erfasst_von_user_id' => $erfasstVon?->id,
             'unterschrift_pfad' => $pfad]);
         $dokument = "nachweise/dokumente/{$nachweis->id}.pdf";

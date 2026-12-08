@@ -102,7 +102,7 @@ class NachweiseTest extends TestCase
         $this->post('/u/'.$this->token(), ['name' => 'Anna', 'gelesen' => 1, 'unterschrift' => $this->png()])->assertOk();
         Mail::assertSent(NachweisBestaetigung::class);
         Mail::assertNotSent(NachweisKopie::class);
-        $this->assertSame(now()->year, Nachweis::first()->jahr);
+        $this->assertSame($this->projekt->nachweisJahr(), Nachweis::first()->jahr);
     }
 
     public function test_link_funktioniert_nur_einmal(): void
@@ -227,7 +227,7 @@ class NachweiseTest extends TestCase
     {
         $p = $this->person();
         app(NachweisService::class)->einladen($p, NachweisArt::Hygiene, $this->projekt);
-        $z = app(NachweisService::class)->matrix($this->projekt, now()->year);
+        $z = app(NachweisService::class)->matrix($this->projekt, $this->projekt->nachweisJahr());
         $this->assertSame('offen', $z[0]['stand']['hygiene']->status());
         $this->assertNull($z[0]['stand']['foto']);
         $this->actingAs($this->verwalter(Funktion::NachweiseSenden))->get("/projekte/{$this->projekt->id}")->assertOk()->assertSee('Hygiene: offen');
