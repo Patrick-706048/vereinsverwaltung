@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Enums\NachweisArt;
+use App\Models\User;
+use App\Models\DatenschutzProtokoll;
 use App\Models\Nachweis;
 use App\Models\NachweisText;
 use App\Models\Person;
@@ -67,6 +69,17 @@ class NachweisController extends Controller
         return $n->projekt_id !== null ? $user->leitet($n->projekt_id) : $user->leitetProjektMit($n->person_id) !== null;
     }
 
+    /** Zurück ins Projekt, aus dem unterschrieben wurde, sonst in die Übersicht. */
+    private function nachVorOrt(Nachweis $n): string
+    {
+        $id = $n->projekt_id ?? session('vorort_projekt');
+        if (! $id && ! request()->user()->can('vor_ort_unterschreiben')) {
+            $id = request()->user()->leitetProjektMit($n->person_id)?->id;
+        }
+
+        return $id ? route('projekte.show', $id) : route('nachweise.uebersicht');
+    }
+
     public function vorOrtAnlegen(Request $request, NachweisService $dienst): RedirectResponse
     {
         $d = $request->validate(['person_id' => ['required', 'exists:personen,id'], 'art' => ['required', Rule::enum(NachweisArt::class)], 'projekt_id' => ['nullable', 'exists:projekte,id']]);
@@ -80,13 +93,20 @@ class NachweisController extends Controller
             return back()->withErrors(['nachweis' => $e->getMessage()]);
         }
 
+        $request->session()->put('vorort_projekt', $d['projekt_id'] ?? null); // dorthin geht es nach der Unterschrift zurück
+
         return redirect()->route('vorort.formular', $n);
     }
 
     public function vorOrtFormular(Nachweis $nachweis)
     {
         abort_unless($this->darfBeiNachweis($nachweis, 'vor_ort_unterschreiben'), 403);
-        abort_unless($nachweis->status() === 'offen', 410);
+        // Zurück-Taste oder erneutes Öffnen nach der Unterschrift: kein Fehler, sondern zurück zur Liste.
+        if ($nachweis->status() !== 'offen') {
+            return redirect($this->nachVorOrt($nachweis))->with('hinweis', $nachweis->unterzeichnet_am
+                ? 'Für '.$nachweis->person->name.' ist die Unterschrift schon gespeichert.'
+                : 'Diese Seite ist abgelaufen. Bitte noch einmal auf „Vor Ort“ tippen.');
+        }
 
         return view('unterschrift.formular', ['n' => $nachweis->load('person', 'projekt', 'text'), 'aktion' => route('vorort.absenden', $nachweis)]);
     }
@@ -105,10 +125,42 @@ class NachweisController extends Controller
             return back()->withErrors(['unterschrift' => $e->getMessage()])->withInput();
         }
 
-        $ziel = $request->user()->can('vor_ort_unterschreiben') ? route('nachweise.uebersicht')
-            : route('projekte.show', $nachweis->projekt_id ?? $request->user()->leitetProjektMit($nachweis->person_id)->id);
+        return redirect($this->nachVorOrt($nachweis))->with('hinweis', 'Unterschrift von '.$nachweis->person->name.' gespeichert.');
+    }
 
-        return redirect($ziel)->with('hinweis', 'Unterschrift von '.$nachweis->person->name.' gespeichert.');
+    /** Ansicht einer Unterschrift: wer, wann, auf welchem Weg und wie sie aussieht. */
+    public function show(Request $request, Nachweis $nachweis)
+    {
+        abort_unless($this->darfBeiNachweis($nachweis, 'nachweise_senden'), 403);
+        abort_unless($nachweis->unterzeichnet_am, 404);
+        $bild = $nachweis->unterschrift_pfad && Storage::disk('local')->exists($nachweis->unterschrift_pfad)
+            ? 'data:image/png;base64,'.base64_encode(Storage::disk('local')->get($nachweis->unterschrift_pfad)) : null;
+
+        return view('nachweise.show', ['n' => $nachweis->load('person', 'projekt', 'text'), 'bild' => $bild,
+            'erfasstVon' => $nachweis->erfasst_von_user_id ? User::find($nachweis->erfasst_von_user_id)?->name : null,
+            'zurueck' => Projekt::find($request->integer('projekt') ?: $nachweis->projekt_id)]);
+    }
+
+    /**
+     * Falsch erfasste Unterschrift entfernen (z. B. für die falsche Person unterschrieben). Nur Vorstand, nicht die Projektleitung.
+     * Unterschrift und Dokument werden gelöscht, im Datenschutzprotokoll bleibt, wer wann warum entfernt hat.
+     */
+    public function entfernen(Request $request, Nachweis $nachweis): RedirectResponse
+    {
+        Gate::authorize('nachweise_senden');
+        abort_unless($nachweis->unterzeichnet_am, 422);
+        $d = $request->validate(['grund' => ['required', 'string', 'max:200'], 'projekt' => ['nullable', 'integer']], ['grund.required' => 'Bitte gib kurz den Grund an.']);
+        $projekt = Projekt::find($d['projekt'] ?? $nachweis->projekt_id);
+        $name = $nachweis->person->name;
+        DatenschutzProtokoll::eintragen($request->user(), $nachweis->person_id, 'unterschrift_entfernt', [
+            'art' => $nachweis->art, 'projekt_id' => $nachweis->projekt_id, 'jahr' => $nachweis->jahr,
+            'unterzeichnet_am' => $nachweis->unterzeichnet_am->toDateTimeString(), 'grund' => $d['grund']]);
+        $dateien = array_filter([$nachweis->unterschrift_pfad, $nachweis->dokument_pfad]);
+        $nachweis->delete();
+        Storage::disk('local')->delete($dateien);
+
+        return redirect($projekt ? route('projekte.show', $projekt) : route('nachweise.uebersicht'))
+            ->with('hinweis', 'Unterschrift bei '.$name.' entfernt. Der Nachweis gilt wieder als fehlend.');
     }
 
     public function dokument(Nachweis $nachweis)

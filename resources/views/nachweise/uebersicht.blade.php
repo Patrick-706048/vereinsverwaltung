@@ -12,7 +12,8 @@
     @php($n = $mine->where('art', $art)->sortByDesc('id')->first())
     @php($noetig = $p->braucht(\App\Enums\NachweisArt::from($art)))
     @php($s = $n?->status() ?? ($noetig ? 'fehlt' : 'nicht nötig'))
-    <span class="nowrap"><span class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$s] }}">{{ $titel }}: {{ $s }}</span>
+    <span class="nowrap">@if($n?->unterzeichnet_am && auth()->user()->can('nachweise_senden'))<a class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$s] }}" href="{{ route('nachweise.show', $n) }}" title="Unterschrift ansehen">{{ $titel }}: {{ $s }} ›</a>
+    @else <span class="pill {{ ['unterschrieben'=>'ok','widerrufen'=>'bad','offen'=>'warn','abgelaufen'=>'bad','fehlt'=>'dim','nicht nötig'=>'dim'][$s] }}">{{ $titel }}: {{ $s }}</span> @endif
     @can('vor_ort_unterschreiben') @if($s !== 'unterschrieben' && $noetig)<form method="post" action="{{ route('vorort.anlegen') }}">@csrf<input type="hidden" name="person_id" value="{{ $p->id }}"><input type="hidden" name="art" value="{{ $art }}"><button title="Vor Ort unterschreiben lassen" style="padding:4px 10px">Vor Ort</button></form>@endif @endcan</span>
    @endforeach</div>
  @endforeach

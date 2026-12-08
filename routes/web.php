@@ -87,6 +87,8 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::post('/nachweise/vor-ort', [NachweisController::class, 'vorOrtAnlegen'])->name('vorort.anlegen');
     Route::get('/nachweise/{nachweis}/vor-ort', [NachweisController::class, 'vorOrtFormular'])->name('vorort.formular');
     Route::post('/nachweise/{nachweis}/vor-ort', [NachweisController::class, 'vorOrtAbsenden'])->name('vorort.absenden');
+    Route::get('/nachweise/{nachweis}', [NachweisController::class, 'show'])->name('nachweise.show')->whereNumber('nachweis');
+    Route::delete('/nachweise/{nachweis}', [NachweisController::class, 'entfernen'])->name('nachweise.entfernen')->whereNumber('nachweis');
     Route::get('/nachweise/{nachweis}/dokument', [NachweisController::class, 'dokument'])->name('nachweise.dokument');
     Route::patch('/nachweise/{nachweis}/widerruf', [NachweisController::class, 'widerruf'])->name('nachweise.widerruf');
     Route::get('/nutzer', [NutzerController::class, 'index'])->name('nutzer.index');
