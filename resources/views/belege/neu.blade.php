@@ -9,6 +9,16 @@
   <p class="hint">Mit * markierte Angaben sind Pflicht. Bei E-Rechnungen werden sie nach dem Hochladen aus der Datei übernommen, du kannst dann alle Felder leer lassen.</p>
   <div id="fehler" class="card bad" role="alert" tabindex="-1" @if(! $errors->any()) hidden @endif>@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach
    @if($errors->any())<div>Bitte wähle die Datei noch einmal aus. Aus Sicherheitsgründen kann der Browser sie nicht behalten, die übrigen Angaben sind erhalten.</div>@endif</div>
+  <div id="scan" hidden>
+   <p id="scan-knoepfe"><button type="button" id="scan-start">Beleg scannen</button> <button type="button" id="scan-weg" hidden>Letzte Seite entfernen</button></p>
+   <input id="scan-kamera" type="file" accept="image/*" capture="environment" hidden>
+   <div id="scan-meldung" class="hint" role="status"></div>
+   <div id="scan-zuschnitt" hidden>
+    <canvas id="scan-flaeche" style="display:block;max-width:100%;max-height:55vh;margin:0 auto;touch-action:none"></canvas>
+    <p><button type="button" class="primary" id="scan-ok">Seite übernehmen</button> <button type="button" id="scan-drehen">Drehen</button> <button type="button" id="scan-abbruch">Verwerfen</button></p>
+   </div>
+   <div id="scan-seiten"></div>
+  </div>
   <label class="f" for="d">Datei oder Dateien * (bis 10 MB, höchstens zwei)</label><input id="d" name="datei[]" type="file" accept=".pdf,.jpg,.jpeg,.png,.xml" multiple>
   @error('datei')<div class="err">{{ $message }}</div>@enderror
   <label class="f" for="t">Wofür? (Zweck) *</label><input id="t" name="titel" type="text" value="{{ old('titel') }}">@error('titel')<div class="err">{{ $message }}</div>@enderror
@@ -23,8 +33,11 @@
 <script>
 document.getElementById('bf').onsubmit=function(e){var f=document.getElementById('d').files,m=[];
  if(!f.length)m.push('Bitte wähle eine Datei aus.');
- var nurBilder=f.length>0&&Array.prototype.every.call(f,function(x){return /\.(jpe?g|png)$/i.test(x.name)});
- if(nurBilder){if(!document.getElementById('t').value.trim())m.push('Bitte trage ein, wofür die Rechnung war.');if(!document.getElementById('b').value.trim())m.push('Bitte trage den Betrag ein, zum Beispiel 42,90.');if(!document.getElementById('r').value)m.push('Bitte trage das Rechnungsdatum ein.')}
+ var nurBilder=f.length>0&&Array.prototype.every.call(f,function(x){return /\.(jpe?g|png)$/i.test(x.name)||x.name==='scan.pdf'});
+ if(nurBilder){if(!document.getElementById('t').value.trim())m.push('Bitte trage ein, wofür die Rechnung war.');if(!document.getElementById('b').value.trim())m.push('Bitte trage den Betrag ein, zum Beispiel 42,90.');if(!document.getElementById('r').value)m.push('Bitte trage das Rechnungsdatum ein.');
+  var z=document.getElementById('b').value.replace(/[€ ]/g,'').trim();if(z.indexOf(',')>=0)z=z.replace(/\./g,'').replace(/,/g,'.');
+  if(z&&!(/^\d{1,7}(\.\d{1,2})?$/.test(z)&&parseFloat(z)>0))m.push('Bitte trage einen gültigen Betrag ein, zum Beispiel 42,90.')}
  if(m.length){e.preventDefault();var b=document.getElementById('fehler');b.innerHTML='';m.forEach(function(z){var v=document.createElement('div');v.textContent=z;b.appendChild(v)});b.hidden=false;b.scrollIntoView({behavior:'smooth',block:'center'});b.focus()}};
 </script>
+<script src="{{ asset('js/scan.js') }}?v={{ filemtime(public_path('js/scan.js')) }}"></script>
 @endsection
