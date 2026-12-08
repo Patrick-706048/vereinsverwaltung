@@ -69,6 +69,10 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::post('/personen/{person}/anonymisieren', [DatenschutzController::class, 'anonymisieren'])->name('datenschutz.anonymisieren');
     Route::get('/beitritte', [BeitrittController::class, 'index'])->name('beitritte.index');
     Route::post('/beitritte/{antrag}', [BeitrittController::class, 'entscheiden'])->name('beitritte.entscheiden');
+    Route::get('/dokumente', [ProtokollController::class, 'dokumente'])->name('dokumente.index');
+    Route::post('/dokumente/ordner', [ProtokollController::class, 'ordnerAnlegen'])->name('ordner.anlegen');
+    Route::put('/dokumente/ordner/{ordner}', [ProtokollController::class, 'ordnerAendern'])->name('ordner.aendern');
+    Route::delete('/dokumente/ordner/{ordner}', [ProtokollController::class, 'ordnerLoeschen'])->name('ordner.loeschen');
     Route::get('/protokolle', [ProtokollController::class, 'index'])->name('protokolle.index');
     Route::post('/protokolle', [ProtokollController::class, 'speichern'])->name('protokolle.speichern');
     Route::get('/protokolle/{protokoll}/datei', [ProtokollController::class, 'datei'])->name('protokolle.datei');

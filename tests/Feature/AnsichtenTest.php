@@ -22,7 +22,7 @@ class AnsichtenTest extends TestCase
         $this->seed();
         $user = User::where('email', 'anna@example.test')->firstOrFail();
         foreach (['/start', '/projekte', '/projekte/1', '/projekte/neu', '/reihen/1/vorlage', '/nutzer', '/personen', '/personen/1', '/personen/1/datenschutz', '/nachweise', '/nachweise/texte',
-            '/belege', '/belege/neu', '/beitritte', '/kuendigungen', '/protokolle', '/willkommen', '/datenschutz', '/passwort'] as $pfad) {
+            '/belege', '/belege/neu', '/beitritte', '/kuendigungen', '/protokolle', '/dokumente', '/willkommen', '/datenschutz', '/passwort'] as $pfad) {
             $this->actingAs($user)->get($pfad)->assertOk();
         }
         foreach (['/anmelden', '/beitritt', '/kuendigung'] as $oeffentlich) {

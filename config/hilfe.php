@@ -22,7 +22,8 @@ return [
         'belege' => 'Hier liegen alle Rechnungen und Quittungen. Unbezahlt: noch offen. Privat gezahlt: jemand hat vorgelegt, der Verein schuldet das Geld. Vom Verein bezahlt und erstattet: erledigt.',
         'belege_neu' => 'PDF, Foto oder E-Rechnung hochladen. Papierbelege kannst du am Handy mit „Beleg scannen“ aufnehmen: Ecken prüfen, Seite übernehmen, bei Bedarf weitere Seiten. Bitte hebe das Papier trotzdem auf. Bei XML und PDF gemeinsam ist das XML das rechtsverbindliche Original und die PDF die lesbare Kopie. Bei E-Rechnungen übernimmt die Verwaltung die Angaben nach dem Hochladen aus der Datei, du musst die Felder nicht ausfüllen.',
         'belege_show' => 'Eigene Auslagen erstattet immer eine andere Person mit dieser Funktion (Vier-Augen-Prinzip). Belege werden nie gelöscht, nur storniert. Jede Änderung steht im Verlauf.',
-        'protokolle' => 'Protokolle sind nicht öffentlich. Alle mit Login können sie lesen. Hochladen und entfernen dürfen nur Personen mit der Funktion „Protokolle“. „Aus Liste entfernen“ blendet ein Protokoll aus, die Datei bleibt zur Sicherheit im Archiv.',
+        'protokolle' => 'Protokolle von Vorstandssitzungen und Mitgliederversammlungen. Nicht öffentlich, alle mit Login können lesen. Ändern dürfen nur Personen mit der Funktion „Protokolle“. Entfernte Dateien bleiben im Archiv.',
+        'dokumente' => 'Alle übrigen Unterlagen des Vorstands, sortiert in Ordnern. Nicht öffentlich, alle mit Login können lesen. Ändern dürfen nur Personen mit der Funktion „Protokolle“.',
         'beitritte' => 'Anträge erscheinen hier, nachdem die Person ihre E-Mail bestätigt hat. Nimmst du sie auf, steht sie unter Personen und bekommt die Willkommensmail.',
         'kuendigungen' => 'Nach der Satzung ist der Austritt nur zum Quartalsende mit 3 Monaten Frist möglich. Das Austrittsdatum wird vorgeschlagen, du kannst es ändern. Kündigungen werden nie automatisch gelöscht.',
         'personen' => 'Alle Personen, die im Verein vorkommen, mit oder ohne Login. „Gast“ sind Beteiligte ohne Mitgliedschaft. Bei Personen unter 18 gehen Mails an die Sorgeberechtigten.',
@@ -40,6 +41,6 @@ return [
         'Belege und Kasse' => ['belege', 'belege_neu', 'belege_show'],
         'Mitglieder' => ['beitritte', 'kuendigungen', 'personen', 'willkommen'],
         'Datenschutz' => ['datenschutz_person', 'datenschutz'],
-        'Zugänge und Sonstiges' => ['nutzer', 'zwei_faktor_code', 'protokolle', 'feedback', 'feedback_alle'],
+        'Zugänge und Sonstiges' => ['nutzer', 'zwei_faktor_code', 'protokolle', 'dokumente', 'feedback', 'feedback_alle'],
     ],
 ];
