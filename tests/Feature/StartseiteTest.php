@@ -76,7 +76,7 @@ class StartseiteTest extends TestCase
             'datei_pfad' => 'x', 'datei_name' => 'x', 'datei_mime' => 'x', 'datei_sha256' => str_repeat('a', 64)]);
 
         $nichts = $this->actingAs($this->nutzer())->get('/start')->assertOk();
-        $nichts->assertSee('keine weiteren Funktionen')->assertDontSee('Beitrittsanträge zur Entscheidung')->assertDontSee('Auslagen zu erstatten');
+        $nichts->assertSee('nichts weiter zu tun')->assertDontSee('Beitrittsanträge zur Entscheidung')->assertDontSee('Auslagen zu erstatten');
 
         $mitglieder = $this->actingAs($this->nutzer(Funktion::MitgliederVerwalten))->get('/start')->assertOk();
         $mitglieder->assertSee('Beitrittsanträge zur Entscheidung')->assertSee('Kündigungen zur Bearbeitung')->assertSee('ohne bestätigte E-Mail')->assertDontSee('Auslagen zu erstatten');

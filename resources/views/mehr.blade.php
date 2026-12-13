@@ -10,6 +10,7 @@
  <a class="card" href="{{ route('datenschutz.uebersicht') }}" style="color:inherit;text-decoration:none"><h3>Löschkonzept und Fristen</h3><span class="dim">Datenschutz, Auskunft, Löschen</span></a>@endcan
  @can('feedback_verwalten')<a class="card" href="{{ route('feedback.alle') }}" style="color:inherit;text-decoration:none"><h3>Rückmeldungen</h3><span class="dim">Vorschläge und Fehlermeldungen</span></a>@endcan
  @can('rechte_verwalten')<a class="card" href="{{ route('nutzer.index') }}" style="color:inherit;text-decoration:none"><h3>Nutzer und Rechte</h3><span class="dim">Zugänge, Funktionen, Sperren</span></a>@endcan
+ <a class="card" href="{{ route('feedback.formular', ['seite' => '/mehr']) }}" style="color:inherit;text-decoration:none"><h3>Rückmeldung geben</h3><span class="dim">Fehler melden oder etwas vorschlagen</span></a>
  <a class="card" href="{{ route('hilfe') }}" style="color:inherit;text-decoration:none"><h3>Hilfe</h3><span class="dim">Kurze Erklärungen zu jeder Seite</span></a>
  <a class="card" href="{{ route('passwort.aendern') }}" style="color:inherit;text-decoration:none"><h3>Mein Konto</h3><span class="dim">Passwort, Zwei-Faktor, andere Geräte abmelden</span></a>
 </div>

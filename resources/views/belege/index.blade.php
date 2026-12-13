@@ -8,7 +8,7 @@
  @can('belege_erstatten')
  @if($kompakt)
  <x-fenster id="export" titel="Export für die Steuerberatung" knopf="Export (CSV)"><form method="get" action="{{ route('belege.csv') }}" class="row" style="border:0"><span class="dim">Welches Jahr?</span>
- <select name="jahr" style="width:auto">@foreach([now()->year, now()->year - 1, now()->year + 1] as $j)<option value="{{ $j }}">{{ $j }}</option>@endforeach<option value="alle">alle Jahre</option></select><button>CSV laden</button></form></x-fenster>
+ <select name="jahr" style="width:auto">@foreach([now()->year + 1, now()->year, now()->year - 1] as $j)<option value="{{ $j }}" @selected($j === now()->year)>{{ $j }}</option>@endforeach<option value="alle">alle Jahre</option></select><button>CSV laden</button></form></x-fenster>
  @endif
  @endcan
  @if($filter)<a class="btn" href="{{ route('belege.index') }}">Filter aufheben</a>@endif</p>
@@ -34,7 +34,7 @@
 @can('belege_erstatten')
 @unless($kompakt)
 <form method="get" action="{{ route('belege.csv') }}" class="row" style="border:0"><span class="dim">Export für die Steuerberatung:</span>
- <select name="jahr" style="width:auto">@foreach([now()->year, now()->year - 1, now()->year + 1] as $j)<option value="{{ $j }}">{{ $j }}</option>@endforeach<option value="alle">alle Jahre</option></select><button>CSV laden</button></form>
+ <select name="jahr" style="width:auto">@foreach([now()->year + 1, now()->year, now()->year - 1] as $j)<option value="{{ $j }}" @selected($j === now()->year)>{{ $j }}</option>@endforeach<option value="alle">alle Jahre</option></select><button>CSV laden</button></form>
 @endunless
 @endcan
 @endsection

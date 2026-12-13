@@ -62,7 +62,7 @@ class OeffentlicheSeitenTest extends TestCase
         $this->actingAs($beisitz)->get("/projekte/{$projekt->id}")->assertOk()->assertSee('Nachweise der Beteiligten')->assertSee('Vor Ort')->assertDontSee('Fotoerlaubnis senden', false)->assertDontSee('Foto- und Videoerlaubnis senden');
         $this->actingAs($beisitz)->get('/nachweise?jahr='.$projekt->nachweisJahr())->assertOk()->assertSee('Gast Person')->assertDontSee('Texte bearbeiten');
         $this->actingAs($beisitz)->get('/nachweise/texte')->assertForbidden();
-        $this->actingAs($beisitz)->get('/start')->assertOk()->assertSee('Vor Ort unterschreiben lassen');
+        $this->actingAs($beisitz)->get('/start')->assertOk()->assertSee('Noch zu unterschreiben')->assertSee('Gast Person');
     }
 
     public function test_beleg_formular_behaelt_zahlungsart_und_zeigt_meldungen_am_feld(): void

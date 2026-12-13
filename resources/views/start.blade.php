@@ -58,7 +58,7 @@
      @if($a->faelligkeit())<span class="dim">{{ $a->faelligkeit()->format('d.m.') }}</span>@endif
      <span class="pill {{ ['bald'=>'warn','ueberfaellig'=>'bad','offen'=>'info'][$st] ?? 'info' }}">{{ ['bald'=>'bald fällig','ueberfaellig'=>'überfällig','offen'=>'offen'][$st] ?? $st }}</span></div>
    @empty
-    <p class="dim">Du hast keine offenen Aufgaben. @if(! auth()->user()->can('projekte_verwalten'))Sobald dir ein Bereich zugeteilt wird, erscheinen sie hier.@endif</p>
+    <p class="dim">Gerade ist nichts für dich offen. @if(! auth()->user()->can('projekte_verwalten'))Sobald dir ein Bereich zugeteilt wird, erscheinen die Aufgaben hier.@endif</p>
    @endforelse
   </div>
   @if($kompakt && $offenePersonen->isNotEmpty())
@@ -82,9 +82,9 @@
   @php($offen = $gruppen['offen'])
   @php($ruhig = $gruppen['ruhig'])
   @if($kompakt)
-   @php($zeilenAlle = $offen->flatMap(fn ($zl, $g) => $zl->map(fn ($r) => $r + ['gruppe' => $g]))->values())
+   @php($zeilenAlle = $offen->flatMap(fn ($zl, $g) => $zl->map(fn ($r) => $r + ['gruppe' => $g]))->reject(fn ($r) => $r['gruppe'] === 'Nachweise' && $offenePersonen->isNotEmpty())->values())
    @if(empty($aktionen))
-    <div class="card"><h3>Was ansteht</h3><p class="dim">Für dein Konto sind keine weiteren Funktionen freigeschaltet. Deine Aufgaben stehen unter „Meine Aufgaben“.</p></div>
+    <div class="card"><h3>Was ansteht</h3><p class="dim">Für dein Konto gibt es hier nichts weiter zu tun. Deine Aufgaben stehen unter „Meine Aufgaben“.</p></div>
    @else
    <div class="card"><header><h3>Was ansteht</h3><span class="pill {{ $zeilenAlle->isEmpty() ? 'ok' : ($zeilenAlle->contains('farbe', 'bad') ? 'bad' : ($zeilenAlle->contains('farbe', 'warn') ? 'warn' : 'info')) }}">{{ $zeilenAlle->count() }}</span></header>
     @forelse($zeilenAlle->take(5) as $z)
@@ -106,7 +106,7 @@
     @endforeach</div>
   @endforeach
   @if(empty($aktionen))
-   <div class="card"><h3>Was ansteht</h3><p class="dim">Für dein Konto sind keine weiteren Funktionen freigeschaltet. Deine Aufgaben stehen unter „Meine Aufgaben“.</p></div>
+   <div class="card"><h3>Was ansteht</h3><p class="dim">Für dein Konto gibt es hier nichts weiter zu tun. Deine Aufgaben stehen unter „Meine Aufgaben“.</p></div>
   @elseif($ruhig->isNotEmpty() || $offen->isEmpty())
    <div class="card"><header><h3>{{ $offen->isEmpty() ? 'Alles erledigt' : 'Nichts zu tun' }}</h3></header>
     <p class="dim" style="margin:0">@foreach($ruhig as $r)<span class="pill ok" style="margin:2px 4px 2px 0;display:inline-block">✓ {{ $r }}: nichts offen</span>@endforeach</p></div>
