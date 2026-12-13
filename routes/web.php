@@ -105,6 +105,8 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::patch('/nutzer/{user}/aktiv', [NutzerController::class, 'aktiv'])->name('nutzer.aktiv');
     Route::post('/nutzer/{user}/zuruecksetzen', [NutzerController::class, 'zuruecksetzen'])->name('nutzer.zuruecksetzen');
 
+    Route::post('/ansicht', [\App\Http\Controllers\AnsichtController::class, 'umschalten'])->name('ansicht');
+    Route::get('/mehr', [\App\Http\Controllers\AnsichtController::class, 'mehr'])->name('mehr');
     Route::get('/start', [StartController::class, 'index'])->name('start');
     Route::get('/hilfe', [HilfeController::class, 'index'])->name('hilfe');
     Route::get('/feedback', [FeedbackController::class, 'formular'])->name('feedback.formular');

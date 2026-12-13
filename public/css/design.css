@@ -108,3 +108,16 @@ details.card > summary { font-weight:700; padding:2px 0; }
 }
 
 @media (max-width:600px) { .grid.kacheln { grid-template-columns:1fr 1fr; gap:8px; } .grid.kacheln .card { margin:0; } }
+
+/* Ansichten: aufgeräumt (Standard) und erweitert */
+html[data-ansicht="aufgeraeumt"]:not([data-hilfe="an"]) .hilfe { display:none; }
+details.mehr > summary { cursor:pointer; padding:4px 0; }
+details.mehr:not(.card) { margin:8px 0; }
+details.mehr:not(.card) > summary { color:var(--dim); font-size:14px; }
+dialog.fenster { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:12px; width:min(560px, 94vw); max-height:90vh; padding:16px; }
+dialog.fenster::backdrop { background:rgba(0,0,0,.55); }
+dialog.fenster .card { border:0; padding:0; margin:8px 0; background:transparent; box-shadow:none; }
+.fenster-kopf { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
+.linkknopf { background:none; border:0; padding:0; color:var(--blue); cursor:pointer; font:inherit; text-decoration:underline; min-height:0 !important; }
+.linkknopf:hover { border:0; }
+html[data-ansicht="aufgeraeumt"] .grid.kacheln .big { font-size:22px; }

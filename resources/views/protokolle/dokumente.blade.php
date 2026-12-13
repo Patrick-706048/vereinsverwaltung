@@ -2,6 +2,7 @@
 @section('titel', 'Dokumente')
 @section('inhalt')
 <h2>Dokumente</h2>
+@include('protokolle._tabs')
 <x-hilfe k="dokumente" />
 <form method="get" class="row" style="border:0"><input class="t" name="q" type="text" value="{{ $suche }}" placeholder="Titel suchen"><button>Suchen</button></form>
 @foreach($ordner as $o)

@@ -28,6 +28,7 @@
    @if($stand['ohne_verantwortliche'])<span class="pill warn">{{ $stand['ohne_verantwortliche'] }} {{ $stand['ohne_verantwortliche'] === 1 ? 'Bereich ohne Verantwortliche' : 'Bereiche ohne Verantwortliche' }}</span>@endif
    <span class="pill info">{{ $stand['beteiligte'] }} Beteiligte</span></div>
   @if($nachweise)
+   <x-mehr titel="Stand der Nachweise im Projekt">
    <div class="grid" style="margin-top:10px">
     @foreach($nachweise as $n)
      @php($p2 = $n['gesamt'] ? round($n['ok'] / $n['gesamt'] * 100) : 0)
@@ -37,6 +38,7 @@
       @if($n['offen'])<span class="hint">{{ $n['offen'] }} Link(s) unterwegs</span>@endif</div>
     @endforeach
    </div>
+   </x-mehr>
   @endif
  </div>
 @else
@@ -71,6 +73,22 @@
  <div>
   @php($offen = $gruppen['offen'])
   @php($ruhig = $gruppen['ruhig'])
+  @if($kompakt)
+   @php($zeilenAlle = $offen->flatMap(fn ($zl, $g) => $zl->map(fn ($r) => $r + ['gruppe' => $g]))->values())
+   @if(empty($aktionen))
+    <div class="card"><h3>Was ansteht</h3><p class="dim">Für dein Konto sind keine weiteren Funktionen freigeschaltet. Deine Aufgaben stehen links.</p></div>
+   @else
+   <div class="card"><header><h3>Was ansteht</h3><span class="pill {{ $zeilenAlle->isEmpty() ? 'ok' : ($zeilenAlle->contains('farbe', 'bad') ? 'bad' : ($zeilenAlle->contains('farbe', 'warn') ? 'warn' : 'info')) }}">{{ $zeilenAlle->count() }}</span></header>
+    @forelse($zeilenAlle->take(5) as $z)
+     <a class="row" href="{{ $z['link'] }}" style="color:inherit;text-decoration:none"><span class="t">{{ $z['titel'] }}<br><span class="hint">{{ $z['gruppe'] }}@if($z['hinweis']) · {{ $z['hinweis'] }}@endif</span></span><span class="pill {{ $z['farbe'] }}">{{ $z['n'] ?? '→' }}</span></a>
+    @empty<p class="dim">Alles erledigt.</p>@endforelse
+    @if($zeilenAlle->count() > 5)
+     <details class="aendern"><summary>{{ $zeilenAlle->count() - 5 }} weitere Punkte</summary>
+      @foreach($zeilenAlle->slice(5) as $z)<a class="row" href="{{ $z['link'] }}" style="color:inherit;text-decoration:none"><span class="t">{{ $z['titel'] }}<br><span class="hint">{{ $z['gruppe'] }}</span></span><span class="pill {{ $z['farbe'] }}">{{ $z['n'] ?? '→' }}</span></a>@endforeach</details>
+    @endif
+    @if($ruhig->isNotEmpty())<p class="hint" style="margin:8px 0 0">Nichts offen bei: {{ $ruhig->implode(', ') }}</p>@endif</div>
+   @endif
+  @else
   @foreach($offen as $gruppe => $zeilen)
    <div class="card"><header><h3>{{ $gruppe }}</h3><span class="pill {{ $zeilen->contains('farbe', 'bad') ? 'bad' : ($zeilen->contains('farbe', 'warn') ? 'warn' : 'info') }}">{{ $zeilen->count() }} {{ $zeilen->count() === 1 ? 'Punkt' : 'Punkte' }}</span></header>
     @foreach($zeilen as $z)
@@ -84,6 +102,7 @@
   @elseif($ruhig->isNotEmpty() || $offen->isEmpty())
    <div class="card"><header><h3>{{ $offen->isEmpty() ? 'Alles erledigt' : 'Nichts zu tun' }}</h3></header>
     <p class="dim" style="margin:0">@foreach($ruhig as $r)<span class="pill ok" style="margin:2px 4px 2px 0;display:inline-block">✓ {{ $r }}: nichts offen</span>@endforeach</p></div>
+  @endif
   @endif
   @if($stand && $stand['bereiche']->isNotEmpty())
    <details class="card"><summary>Bereiche im Projekt</summary>

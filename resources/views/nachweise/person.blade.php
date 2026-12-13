@@ -6,12 +6,12 @@
 <x-hilfe k="person_nachweise" />
 @if(! $person->geburtsdatum)<p class="warn">Kein Geburtsdatum hinterlegt. Ist die Person minderjährig, muss es vor dem Unterschreiben eingetragen werden. @can('mitglieder_verwalten')<a href="{{ route('personen.bearbeiten', $person) }}">Jetzt eintragen</a>@else Bitte den Vorstand darum.@endcan</p>@endif
 @can('mitglieder_verwalten')
-<div class="card"><header><h3>Angaben</h3><a class="btn" href="{{ route('personen.bearbeiten', $person) }}">Bearbeiten</a></header>
+<x-mehr titel="Angaben" :karte="true"><p style="margin:0"><a class="btn" href="{{ route('personen.bearbeiten', $person) }}">Bearbeiten</a></p>
  <div class="row"><span class="t dim">E-Mail</span><span>{{ $person->email ?: 'fehlt' }}</span></div>
  <div class="row"><span class="t dim">Geburtsdatum</span><span>{{ $person->geburtsdatum?->format('d.m.Y') ?? 'fehlt' }}</span></div>
  <div class="row"><span class="t dim">Verein</span><span>{{ $person->ist_mitglied ? 'Mitglied' : 'Gast' }}</span></div>
  @if($person->minderjaehrig())<div class="row"><span class="t dim">Sorgeberechtigte</span><span>{{ $person->sorgeberechtigte_name ?: 'fehlt' }} {{ $person->sorgeberechtigte_email }}</span></div>@endif
-</div>
+</x-mehr>
 @endcan
 @foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
 <div class="card"><h3>Unterweisungen und Erlaubnisse</h3>

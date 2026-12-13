@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'funktionen', 'aktiv', 'muss_passwort_aendern', 'person_id'])]
+#[Fillable(['name', 'email', 'password', 'funktionen', 'aktiv', 'muss_passwort_aendern', 'person_id', 'ansicht'])]
 #[Hidden(['password', 'remember_token', 'totp_secret', 'totp_wiederherstellung'])]
 class User extends Authenticatable
 {
@@ -36,6 +36,12 @@ class User extends Authenticatable
             'totp_bestaetigt_am' => 'datetime',
             'totp_wiederherstellung' => 'encrypted:array',
         ];
+    }
+
+    /** Aufgeräumte Ansicht ist die Voreinstellung; „erweitert“ zeigt alles direkt. */
+    public function kompakt(): bool
+    {
+        return ($this->ansicht ?? 'aufgeraeumt') !== 'erweitert';
     }
 
     public function person(): BelongsTo

@@ -19,17 +19,12 @@
 })->sortByDesc('fehlt'))
 <div class="card"><header><h3>Nachweise der Beteiligten</h3><span class="pill {{ $zeilen->where('fehlt', true)->isEmpty() ? 'ok' : 'warn' }}">{{ $zeilen->where('fehlt', true)->count() }} von {{ $zeilen->count() }} offen</span></header>
  <x-hilfe k="projekt_nachweise" />
- @forelse($zeilen as $z)
-  <div class="row"><span class="t"><a href="{{ route('nachweise.person', $z['person']) }}"><b>{{ $z['person']->name }}</b></a> @if($z['person']->minderjaehrig())<span class="pill warn">minderjährig</span>@endif</span>
-   @foreach(\App\Enums\NachweisArt::cases() as $art)
-    @php($n = $z['stand'][$art->value])
-    @php($st = $n?->status() ?? ($z['person']->braucht($art) ? 'fehlt' : 'nicht nötig'))
-    @php($kurz = ['sicherheit'=>'Sicherheit','foto'=>'Foto','hygiene'=>'Hygiene'][$art->value])
-    @if($n?->unterzeichnet_am && auth()->user()->can('projekt-nachweise-senden', $projekt))<a class="pill {{ $farben[$st] }}" href="{{ route('nachweise.show', ['nachweis' => $n, 'projekt' => $projekt->id]) }}" title="Unterschrift ansehen">{{ $kurz }}: {{ $st }} ›</a>
-    @else <span class="pill {{ $farben[$st] }}">{{ $kurz }}: {{ $st }}</span> @endif
-   @endforeach
-   @can('projekt-vor-ort', $projekt) @if($z['fehlt'] && ! $zu)<a class="btn" href="{{ route('nachweise.person', $z['person']) }}">Vor Ort ›</a>@endif @endcan</div>
- @empty<p class="dim">Noch keine Beteiligten. Unten unter „Beteiligte“ hinzufügen.</p>@endforelse
+ @php($zeigen = $kompakt ? $zeilen->where('fehlt', true) : $zeilen)
+ @php($rest = $kompakt ? $zeilen->where('fehlt', false) : collect())
+ @forelse($zeigen as $z)
+  @include('projekte._nachweiszeile')
+ @empty<p class="dim">{{ $zeilen->isEmpty() ? 'Noch keine Beteiligten. Unten unter „Beteiligte“ hinzufügen.' : 'Alle Nachweise sind vollständig.' }}</p>@endforelse
+ @if($rest->isNotEmpty())<details class="aendern"><summary>{{ $rest->count() }} weitere Personen (vollständig)</summary>@foreach($rest as $z)@include('projekte._nachweiszeile')@endforeach</details>@endif
  @can('projekt-nachweise-senden', $projekt) @if(! $zu)
  <details class="aendern"><summary>Per E-Mail zum Unterschreiben schicken</summary><span class="btn-gruppe">
   @foreach(\App\Enums\NachweisArt::cases() as $art)
@@ -43,7 +38,10 @@
  <div class="bar"><i style="width:{{ $gesamt ? round($erledigt / $gesamt * 100) : 0 }}%"></i></div></div></div>
 @can('projekt-pflegen', $projekt)<p><label><input type="checkbox" id="pflegen"> Aufgaben ändern oder ergänzen</label></p>@endcan
 @foreach($projekt->bereiche as $bereich)
- <div class="card"><header><h3>{{ $bereich->name }}</h3>
+ @php($offenAnz = $bereich->aufgaben->reject->erledigt()->count())
+ @php($dringend = $bereich->aufgaben->contains(fn ($x) => in_array($x->status(), ['bald', 'ueberfaellig'], true)) || $bereich->verantwortlich_user_id === auth()->id())
+ @if($kompakt)<details class="card" @if($dringend) open @endif><summary>{{ $bereich->name }} <span class="dim">· {{ $offenAnz }} offen{{ $bereich->verantwortlich ? ' · '.$bereich->verantwortlich->name : '' }}</span></summary>@else<div class="card">@endif
+ <header>@unless($kompakt)<h3>{{ $bereich->name }}</h3>@endunless
   @can('projekt-pflegen', $projekt)
   <details class="aendern"><summary>{{ $bereich->verantwortlich ? 'verantwortlich: '.$bereich->verantwortlich->name : 'ohne Verantwortliche' }}</summary>
   <form method="post" action="{{ route('bereiche.verantwortlich', $bereich) }}" class="row" style="border:0;padding:0">@csrf @method('PATCH')
@@ -66,7 +64,7 @@
    <input class="t" name="titel" type="text" placeholder="Neue Aufgabe" required>
    <input name="tage_vor_termin" type="number" placeholder="Tage vor dem Termin" style="width:170px"><button>Hinzufügen</button></form></details>
   @endcan
- </div>
+ @if($kompakt)</details>@else</div>@endif
 @endforeach
 @can('projekt-pflegen', $projekt)
 <details class="card pflege"><summary>+ Verantwortungsbereich</summary><form method="post" action="{{ route('bereiche.anlegen', $projekt) }}">@csrf

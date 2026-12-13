@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \Illuminate\Support\Facades\View::composer('*', fn ($v) => $v->with('kompakt', auth()->check() && auth()->user()->kompakt()));
         \Illuminate\Support\Carbon::macro('lokal', function () {
             /** @var \Carbon\CarbonInterface $this */
             return $this->copy()->setTimezone(config('app.anzeige_zeitzone'));

@@ -2,6 +2,7 @@
 @section('titel', 'Sitzungsprotokolle')
 @section('inhalt')
 <h2>Sitzungsprotokolle</h2>
+@include('protokolle._tabs')
 <x-hilfe k="protokolle" />
 <p class="row" style="border:0"><a class="btn {{ $art === '' ? 'primary' : '' }}" href="{{ route('protokolle.index') }}">alle</a>
  @foreach(\App\Models\Protokoll::SITZUNGEN as $k)<a class="btn {{ $art === $k ? 'primary' : '' }}" href="{{ route('protokolle.index', ['art' => $k]) }}">{{ \App\Models\Protokoll::ARTEN[$k] }}</a>@endforeach</p>
