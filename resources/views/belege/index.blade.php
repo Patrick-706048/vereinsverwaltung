@@ -5,6 +5,12 @@
 <x-hilfe k="belege" />
 <p class="row" style="border:0">
  @can('belege-neu')<a class="btn primary" href="{{ route('belege.neu') }}">Beleg hochladen</a>@endcan
+ @can('belege_erstatten')
+ @if($kompakt)
+ <x-fenster id="export" titel="Export für die Steuerberatung" knopf="Export (CSV)"><form method="get" action="{{ route('belege.csv') }}" class="row" style="border:0"><span class="dim">Welches Jahr?</span>
+ <select name="jahr" style="width:auto">@foreach([now()->year, now()->year - 1, now()->year + 1] as $j)<option value="{{ $j }}">{{ $j }}</option>@endforeach<option value="alle">alle Jahre</option></select><button>CSV laden</button></form></x-fenster>
+ @endif
+ @endcan
  @if($filter)<a class="btn" href="{{ route('belege.index') }}">Filter aufheben</a>@endif</p>
 <div class="grid kacheln">
  @foreach(\App\Enums\BelegStatus::cases() as $s)
@@ -26,9 +32,9 @@
  @empty<p class="dim">Keine Belege.</p>@endforelse
 </div>
 @can('belege_erstatten')
-<x-mehr titel="Export für die Steuerberatung">
+@unless($kompakt)
 <form method="get" action="{{ route('belege.csv') }}" class="row" style="border:0"><span class="dim">Export für die Steuerberatung:</span>
  <select name="jahr" style="width:auto">@foreach([now()->year, now()->year - 1, now()->year + 1] as $j)<option value="{{ $j }}">{{ $j }}</option>@endforeach<option value="alle">alle Jahre</option></select><button>CSV laden</button></form>
-</x-mehr>
+@endunless
 @endcan
 @endsection

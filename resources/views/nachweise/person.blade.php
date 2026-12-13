@@ -6,7 +6,7 @@
 <x-hilfe k="person_nachweise" />
 @if(! $person->geburtsdatum)<p class="warn">Kein Geburtsdatum hinterlegt. Ist die Person minderjährig, muss es vor dem Unterschreiben eingetragen werden. @can('mitglieder_verwalten')<a href="{{ route('personen.bearbeiten', $person) }}">Jetzt eintragen</a>@else Bitte den Vorstand darum.@endcan</p>@endif
 @can('mitglieder_verwalten')
-<x-mehr titel="Angaben" :karte="true"><p style="margin:0"><a class="btn" href="{{ route('personen.bearbeiten', $person) }}">Bearbeiten</a></p>
+<x-mehr titel="Angaben" :karte="true"><p class="btn-gruppe" style="margin:0"><a class="btn" href="{{ route('personen.bearbeiten', $person) }}">Bearbeiten</a> <a class="btn" href="{{ route('datenschutz.person', $person) }}">Datenschutz: Auskunft und Löschen</a></p>
  <div class="row"><span class="t dim">E-Mail</span><span>{{ $person->email ?: 'fehlt' }}</span></div>
  <div class="row"><span class="t dim">Geburtsdatum</span><span>{{ $person->geburtsdatum?->format('d.m.Y') ?? 'fehlt' }}</span></div>
  <div class="row"><span class="t dim">Verein</span><span>{{ $person->ist_mitglied ? 'Mitglied' : 'Gast' }}</span></div>

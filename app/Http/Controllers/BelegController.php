@@ -302,11 +302,11 @@ class BelegController extends Controller
         $jahr = (int) $request->query('jahr', now()->year);
         $zeilen = Beleg::with('einreicher', 'projekt')->when(! $alle, fn ($q) => $q->whereYear('rechnungsdatum', $jahr))->orderBy('rechnungsdatum')->orderBy('id')->get();
         $saeubern = fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : (string) $v;
-        $aus = "\xEF\xBB\xBF".implode(';', ['Nr', 'Rechnungsdatum', 'Rechnungsnummer', 'Lieferant', 'Zweck', 'Betrag EUR', 'Status', 'Bezahlt am', 'Erstattet am', 'Netto EUR', 'USt EUR', 'IBAN', 'Zahlungsreferenz', 'E-Rechnung', 'Eingereicht von', 'Projekt', 'Storniert', 'Datei', 'SHA-256'])."\r\n";
+        $aus = "\xEF\xBB\xBF".implode(';', ['Nr', 'Rechnungsdatum', 'Rechnungsnummer', 'Lieferant', 'Zweck', 'Betrag EUR', 'Status', 'Bezahlt am', 'Erstattet am', 'Betrag wirksam EUR', 'Netto EUR', 'USt EUR', 'IBAN', 'Zahlungsreferenz', 'E-Rechnung', 'Eingereicht von', 'Projekt', 'Storniert', 'Datei', 'SHA-256'])."\r\n";
         foreach ($zeilen as $b) {
             $aus .= implode(';', array_map(fn ($v) => '"'.str_replace('"', '""', $saeubern($v)).'"', [
                 $b->id, $b->rechnungsdatum->format('d.m.Y'), $b->rechnungsnummer, $b->lieferant, $b->titel, number_format($b->betrag_cent / 100, 2, ',', ''),
-                $b->storniert_am ? 'storniert' : $b->statusEnum()->bezeichnung(), $b->bezahlt_am?->format('d.m.Y'), $b->erstattet_am?->format('d.m.Y'),
+                $b->storniert_am ? 'storniert' : $b->statusEnum()->bezeichnung(), $b->bezahlt_am?->format('d.m.Y'), $b->erstattet_am?->format('d.m.Y'), $b->storniert_am ? '0,00' : number_format($b->betrag_cent / 100, 2, ',', ''),
                 isset($b->rechnungsdetails['netto_cent']) ? number_format($b->rechnungsdetails['netto_cent'] / 100, 2, ',', '') : '', isset($b->rechnungsdetails['steuer_cent']) ? number_format($b->rechnungsdetails['steuer_cent'] / 100, 2, ',', '') : '',
                 $b->iban, $b->rechnungsdetails['verwendungszweck'] ?? '', $b->e_rechnung ? 'ja' : 'nein', $b->einreicher->name, $b->projekt?->name,
                 $b->storniert_am ? 'ja: '.$b->storno_grund : '', $b->datei_name, $b->datei_sha256]))."\r\n";

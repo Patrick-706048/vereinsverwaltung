@@ -26,10 +26,10 @@
  @empty<p class="dim">{{ $zeilen->isEmpty() ? 'Noch keine Beteiligten. Unten unter „Beteiligte“ hinzufügen.' : 'Alle Nachweise sind vollständig.' }}</p>@endforelse
  @if($rest->isNotEmpty())<details class="aendern"><summary>{{ $rest->count() }} weitere Personen (vollständig)</summary>@foreach($rest as $z)@include('projekte._nachweiszeile')@endforeach</details>@endif
  @can('projekt-nachweise-senden', $projekt) @if(! $zu)
- <details class="aendern"><summary>Per E-Mail zum Unterschreiben schicken</summary><span class="btn-gruppe">
+ <x-fenster id="mails-senden" titel="Per E-Mail zum Unterschreiben schicken" knopf="E-Mails senden …" aufklapper="Per E-Mail zum Unterschreiben schicken"><span class="btn-gruppe">
   @foreach(\App\Enums\NachweisArt::cases() as $art)
    <form method="post" action="{{ route('nachweise.senden', $projekt) }}" onsubmit="return confirm('{{ $art->bezeichnung() }} jetzt per E-Mail an alle Beteiligten senden, die noch nicht gültig unterschrieben haben?')">@csrf<input type="hidden" name="art" value="{{ $art->value }}"><button>{{ $art->bezeichnung() }} senden</button></form>
-  @endforeach</span></details>
+  @endforeach</span></x-fenster>
  @endif @endcan
 </div>
 @endif
@@ -40,10 +40,10 @@
 @foreach($projekt->bereiche as $bereich)
  @php($offenAnz = $bereich->aufgaben->reject->erledigt()->count())
  @php($dringend = $bereich->aufgaben->contains(fn ($x) => in_array($x->status(), ['bald', 'ueberfaellig'], true)) || $bereich->verantwortlich_user_id === auth()->id())
- @if($kompakt)<details class="card" @if($dringend) open @endif><summary>{{ $bereich->name }} <span class="dim">· {{ $offenAnz }} offen{{ $bereich->verantwortlich ? ' · '.$bereich->verantwortlich->name : '' }}</span></summary>@else<div class="card">@endif
+ @if($kompakt)<details class="card" id="bereich-{{ $bereich->id }}" @if($dringend || session('offen_bereich') == $bereich->id) open @endif><summary>{{ $bereich->name }} <span class="dim">· {{ $offenAnz }} offen{{ $bereich->verantwortlich ? ' · '.$bereich->verantwortlich->name : '' }}</span></summary>@else<div class="card">@endif
  <header>@unless($kompakt)<h3>{{ $bereich->name }}</h3>@endunless
   @can('projekt-pflegen', $projekt)
-  <details class="aendern"><summary>{{ $bereich->verantwortlich ? 'verantwortlich: '.$bereich->verantwortlich->name : 'ohne Verantwortliche' }}</summary>
+  <details class="aendern"><summary>Verantwortlich: {{ $bereich->verantwortlich?->name ?? 'niemand' }} (ändern)</summary>
   <form method="post" action="{{ route('bereiche.verantwortlich', $bereich) }}" class="row" style="border:0;padding:0">@csrf @method('PATCH')
    <select name="verantwortlich_user_id" style="width:auto"><option value="">ohne Verantwortliche</option>@foreach($nutzer as $n)<option value="{{ $n->id }}" @selected($bereich->verantwortlich_user_id === $n->id)>{{ $n->name }}</option>@endforeach</select><button>Setzen</button></form></details>
   @else
@@ -94,7 +94,7 @@
    <span class="hint">PDF, Foto, Word, Excel oder Text, bis 15 MB. Videos und viele Fotos besser als Link ablegen.</span></form></details>
  @endif
 </div>
-<details class="card" @if($projekt->beteiligte->isEmpty()) open @endif><summary>Beteiligte ({{ $projekt->beteiligte->count() }})</summary>
+<details class="card" @if($projekt->beteiligte->isEmpty() || session('hinweis') === 'Person zum Projekt hinzugefügt.') open @endif><summary>Beteiligte ({{ $projekt->beteiligte->count() }})</summary>
  <x-hilfe k="projekt_beteiligte" />
  @forelse($projekt->beteiligte as $b)
   <div class="row"><span class="t">{{ $b->name }} <span class="dim">{{ $b->ist_mitglied ? 'Mitglied' : 'Gast' }}{{ $b->minderjaehrig() ? ', minderjährig' : '' }}</span></span>

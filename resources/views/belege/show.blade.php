@@ -44,7 +44,7 @@
   @if(! empty($d['verwendungszweck']))<div class="row"><span class="t dim">Zahlungsreferenz</span><span>{{ $d['verwendungszweck'] }}</span></div>@endif
  </div>
 @endif
-@if(! $b->storniert_am && ($kasse || $b->eingereicht_von_user_id === auth()->id()))
+@if(! $b->storniert_am && ($kasse || ($b->eingereicht_von_user_id === auth()->id() && $b->status === 'unbezahlt')))
 <div class="card"><h3>Status ändern</h3>
  <x-hilfe k="belege_show" />
  <div class="row" style="border:0">

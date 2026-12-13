@@ -134,6 +134,7 @@ class ProjektController extends Controller
         abort_unless($darf && ! $aufgabe->bereich->projekt->abgeschlossen(), 403);
         $aufgabe->update(['erledigt_am' => $aufgabe->erledigt() ? null : now()]);
 
-        return back();
+        // zurück an dieselbe Stelle, der Bereich bleibt offen
+        return redirect(url()->previous().'#bereich-'.$aufgabe->bereich_id)->with('offen_bereich', $aufgabe->bereich_id);
     }
 }

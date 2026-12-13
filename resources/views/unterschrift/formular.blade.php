@@ -4,6 +4,7 @@
 <div style="max-width:560px;margin:0 auto">
  <h2>{{ $n->artEnum()->bezeichnung() }}</h2>
 <x-hilfe k="unterschrift" />
+ @if($n->art === 'foto')<p class="hint"><a href="#ablehnen">Keine Fotos erlaubt? Zum Knopf „Nicht einverstanden“ ›</a></p>@endif
  <p class="dim">{{ $n->projekt ? 'Projekt: '.$n->projekt->name : 'Jahr '.$n->jahr }} · für {{ $n->person->name }}</p>
  <div class="card"><h3>{{ $n->text->titel }}</h3><p style="white-space:pre-wrap">{{ $n->text_gerendert ?? $n->text->text }}</p>
   @if($n->text->anhang_pfad)<p class="hint">Dazu gehört das Dokument „{{ $n->text->anhang_name }}“ aus der E-Mail.</p>@endif</div>
@@ -23,7 +24,7 @@
   <canvas id="c" style="width:100%;height:180px;background:#f4f5f8;border:2px dashed #9a9cab;border-radius:12px;touch-action:none"></canvas>
   <input type="hidden" name="unterschrift" id="u" value="{{ old('unterschrift') }}">
   <p class="row" style="border:0"><button type="button" id="clr">Löschen</button> <button class="primary" style="flex:1">Unterschreiben und absenden</button></p>
-  @if($n->art === 'foto')<p><button name="ablehnen" value="1" style="width:100%">Nicht einverstanden</button><span class="hint">Die Erlaubnis ist freiwillig. Dafür ist keine Unterschrift nötig.</span></p>@endif
+  @if($n->art === 'foto')<p id="ablehnen"><button name="ablehnen" value="1" style="width:100%">Nicht einverstanden</button><span class="hint">Die Erlaubnis ist freiwillig. Dafür ist keine Unterschrift nötig.</span></p>@endif
  </form></div>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),u=document.getElementById('u');let d=false,hat=false;

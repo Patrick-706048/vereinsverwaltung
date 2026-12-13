@@ -25,7 +25,7 @@
  @endif
  <p><button class="primary">Anlegen</button></p></form></details>
 @foreach($nutzer as $n)
- <details class="card"><summary>{{ $n->name }} <span class="dim">{{ $n->email }}</span> @unless($n->aktiv)<span class="pill bad">gesperrt</span>@endunless</summary>
+ <details class="card"><summary>{{ $n->name }} <span class="dim">{{ $n->email }}</span> @unless($n->aktiv)<span class="pill bad">gesperrt</span>@endunless @unless($n->totp_bestaetigt_am)<span class="pill warn">ohne Zwei-Faktor</span>@endunless</summary>
   @if($n->person)
    <form method="post" action="{{ route('nutzer.person', $n) }}" class="row">@csrf @method('PATCH')<input type="hidden" name="person_wahl" value="ohne">
     <span class="t">Person: {{ $n->person->name }}</span><button onclick="return confirm('Verknüpfung wirklich lösen?')">Verknüpfung lösen</button></form>
