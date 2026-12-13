@@ -38,16 +38,20 @@ class ProjektController extends Controller
 
     public function show(Projekt $projekt)
     {
-        $projekt->load('reihe', 'bereiche.verantwortlich', 'bereiche.aufgaben.bereich.projekt', 'beteiligte');
+        $projekt->load('reihe', 'bereiche.verantwortlich', 'bereiche.aufgaben.bereich.projekt', 'beteiligte', 'anhaenge');
         $aufgaben = $projekt->bereiche->flatMap->aufgaben;
 
+        $matrix = Gate::any(['projekt-nachweise-senden', 'projekt-vor-ort'], $projekt) ? app(\App\Services\NachweisService::class)->matrix($projekt, $projekt->nachweisJahr()) : null;
+
         return view('projekte.show', [
+            // wer keine Fotoerlaubnis erteilt oder sie widerrufen hat
+            'ohneErlaubnis' => collect($matrix ?? [])->filter(fn ($z) => in_array($z['stand']['foto']?->status(), ['nicht erteilt', 'widerrufen'], true))->map(fn ($z) => $z['person']->name)->values()->all(),
             'projekt' => $projekt,
             'gesamt' => $aufgaben->count(),
             'erledigt' => $aufgaben->filter->erledigt()->count(),
             'nutzer' => User::orderBy('name')->get(['id', 'name']),
             'personen' => \App\Models\Person::whereNull('anonymisiert_am')->orderBy('name')->get(['id', 'name']),
-            'matrix' => Gate::any(['projekt-nachweise-senden', 'projekt-vor-ort'], $projekt) ? app(\App\Services\NachweisService::class)->matrix($projekt, $projekt->nachweisJahr()) : null,
+            'matrix' => $matrix,
         ]);
     }
 

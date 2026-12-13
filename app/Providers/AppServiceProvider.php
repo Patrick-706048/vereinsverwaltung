@@ -42,6 +42,8 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($name, fn (User $user, Projekt $projekt) => ($user->darf($funktion) || $user->leitet($projekt->id))
                 && ($name !== 'projekt-pflegen' || ! $projekt->abgeschlossen()));
         }
+        // Links und Anhänge dürfen auch nach dem Abschluss ergänzt werden (Fotos kommen oft erst danach)
+        Gate::define('projekt-anhaenge', fn (User $user, Projekt $projekt) => $user->darf(Funktion::ProjekteVerwalten) || $user->leitet($projekt->id));
         Gate::define('belege-sehen', fn (User $user) => $user->darf(Funktion::BelegeErfassen) || $user->darf(Funktion::BelegeErstatten) || $user->geleiteteProjektIds() !== []);
         Gate::define('belege-neu', fn (User $user) => $user->darf(Funktion::BelegeErfassen) || $user->geleiteteProjektIds() !== []);
     }

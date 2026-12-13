@@ -44,6 +44,7 @@ class AbschlussController extends Controller
         }
         $html = view('pdf.abschluss', ['projekt' => $projekt->load('leitung'), 'punkte' => $punkte, 'gruende' => $gruende,
             'matrix' => $nachweise->matrix($projekt, $projekt->nachweisJahr()),
+            'anhaenge' => $projekt->anhaenge()->get(),
             'belege' => Beleg::where('projekt_id', $projekt->id)->whereNull('storniert_am')->orderBy('rechnungsdatum')->get(),
             'von' => $request->user()->name, 'verein' => config('app.verein_name')])->render();
         $pdf = new Dompdf();

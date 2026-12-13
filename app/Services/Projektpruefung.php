@@ -49,6 +49,7 @@ class Projektpruefung
         $belege = Beleg::where('projekt_id', $p->id)->whereNull('storniert_am')->whereIn('status', ['unbezahlt', 'privat_gezahlt'])->get();
         $neu('belege', 'Belege bezahlt und Auslagen erstattet', true, $belege->map(fn ($b) => $b->titel.' ('.$b->betrag().', '.$b->statusEnum()->bezeichnung().')')->all());
         $neu('aufgaben', 'Aufgaben erledigt', false, $p->bereiche()->with('aufgaben')->get()->flatMap->aufgaben->reject->erledigt()->pluck('titel')->values()->all());
+        $neu('medien', 'Fotos und Videos als Link hinterlegt', false, $p->anhaenge()->where('art', 'link')->exists() ? [] : ['Noch kein Link zu Fotos oder Videos']);
         $neu('geburtsdatum', 'Geburtsdatum erfasst (sonst werden Minderjährige nicht erkannt)', false, $ohneDatum);
         $stamm = array_values(array_filter([
             $p->tageBisTermin() > 0 ? 'Der Termin liegt noch in der Zukunft' : null,

@@ -14,6 +14,10 @@ table{width:100%;border-collapse:collapse} th,td{border-bottom:1px solid #ccc;pa
 <table><tr><th>Name</th>@foreach(\App\Enums\NachweisArt::cases() as $a)<th>{{ $a->bezeichnung() }}</th>@endforeach</tr>
 @foreach($matrix as $z)<tr><td>{{ $z['person']->name }}</td>@foreach(\App\Enums\NachweisArt::cases() as $a)@php($n = $z['stand'][$a->value])<td>{{ $n?->status() ?? ($z['person']->braucht($a) ? 'fehlt' : 'nicht nötig') }}{{ $n?->unterzeichnet_am ? ' ('.$n->unterzeichnet_am->format('d.m.Y').')' : '' }}</td>@endforeach</tr>@endforeach
 </table>
+<h2>Fotos, Videos und Anhänge</h2>
+@if($anhaenge->isEmpty())<div>Nichts hinterlegt.</div>@else
+<table><tr><th>Titel</th><th>Link oder Datei</th></tr>
+@foreach($anhaenge as $a)<tr><td>{{ $a->titel }}</td><td>{{ $a->art === 'link' ? $a->url : $a->datei_name.' (SHA-256 '.substr((string) $a->datei_sha256, 0, 16).'…)' }}</td></tr>@endforeach</table>@endif
 <h2>Belege</h2>
 <table><tr><th>Datum</th><th>Zweck</th><th>Status</th><th>Betrag</th></tr>
 @foreach($belege as $b)<tr><td>{{ $b->rechnungsdatum->format('d.m.Y') }}</td><td>{{ $b->titel }}</td><td>{{ $b->statusEnum()->bezeichnung() }}</td><td>{{ $b->betrag() }}</td></tr>@endforeach

@@ -72,6 +72,30 @@
 <details class="card pflege"><summary>+ Verantwortungsbereich</summary><form method="post" action="{{ route('bereiche.anlegen', $projekt) }}">@csrf
  <div class="row" style="border:0"><input class="t" name="name" type="text" required aria-label="Neuer Verantwortungsbereich"><button>Anlegen</button></div></form></details>
 @endcan
+@php($links = $projekt->anhaenge->where('art', 'link'))
+@php($dateien = $projekt->anhaenge->where('art', 'datei'))
+@php($darfAnhang = auth()->user()->can('projekt-anhaenge', $projekt))
+<div class="card"><header><h3>Fotos, Videos und Anhänge</h3><span class="pill info">{{ $projekt->anhaenge->count() }}</span></header>
+ <x-hilfe k="anhaenge" />
+ @if($matrix !== null && ($ohneErlaubnis ?? []))<p class="warn">Keine Foto- und Videoerlaubnis von: {{ implode(', ', $ohneErlaubnis) }}. Von diesen Personen bitte nichts veröffentlichen.</p>@endif
+ @foreach($links as $a)<div class="row"><a class="t" href="{{ $a->url }}" target="_blank" rel="noopener noreferrer">{{ $a->titel }}</a><span class="hint">{{ $a->host() }}</span>
+  @if($darfAnhang)<form method="post" action="{{ route('anhang.entfernen', $a) }}" onsubmit="return confirm('Link aus der Liste entfernen?')">@csrf @method('DELETE')<button>Entfernen</button></form>@endif</div>@endforeach
+ @foreach($dateien as $a)<div class="row"><a class="t" href="{{ route('anhang.laden', $a) }}">{{ $a->titel }}</a><span class="hint">{{ $a->datei_name }}</span>
+  @if($darfAnhang)<form method="post" action="{{ route('anhang.entfernen', $a) }}" onsubmit="return confirm('Datei aus der Liste entfernen? Sie bleibt im Archiv.')">@csrf @method('DELETE')<button>Entfernen</button></form>@endif</div>@endforeach
+ @if($projekt->anhaenge->isEmpty())<p class="dim">Noch nichts hinterlegt.</p>@endif
+ @if($darfAnhang)
+ <details class="aendern" @if($errors->has('url') || $errors->has('datei') || $errors->has('titel')) open @endif><summary>+ Link hinzufügen (Fotos, Videos, Alben)</summary>
+  <form method="post" action="{{ route('anhang.link', $projekt) }}" class="row">@csrf
+   <input class="t" name="titel" type="text" placeholder="Titel, z. B. Fotos Premiere" required maxlength="120" value="{{ old('titel') }}" aria-label="Titel">
+   <input class="t" name="url" type="url" placeholder="https://…" required maxlength="500" value="{{ old('url') }}" aria-label="Webadresse" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit;width:100%">
+   <button>Speichern</button></form></details>
+ <details class="aendern"><summary>+ Datei hinzufügen</summary>
+  <form method="post" action="{{ route('anhang.datei', $projekt) }}" enctype="multipart/form-data" class="row">@csrf
+   <input class="t" name="titel" type="text" placeholder="Titel" required maxlength="120" aria-label="Titel">
+   <input name="datei" type="file" required accept=".pdf,.jpg,.jpeg,.png,.docx,.odt,.xlsx,.ods,.txt" aria-label="Datei"><button>Hochladen</button>
+   <span class="hint">PDF, Foto, Word, Excel oder Text, bis 15 MB. Videos und viele Fotos besser als Link ablegen.</span></form></details>
+ @endif
+</div>
 <details class="card" @if($projekt->beteiligte->isEmpty()) open @endif><summary>Beteiligte ({{ $projekt->beteiligte->count() }})</summary>
  <x-hilfe k="projekt_beteiligte" />
  @forelse($projekt->beteiligte as $b)

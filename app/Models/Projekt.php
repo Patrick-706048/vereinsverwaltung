@@ -38,6 +38,11 @@ class Projekt extends Model
         return $this->belongsToMany(Person::class, 'projekt_person');
     }
 
+    public function anhaenge(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ProjektAnhang::class)->orderBy('id');
+    }
+
     public function abschluesse(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(ProjektAbschluss::class);

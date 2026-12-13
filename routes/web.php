@@ -120,6 +120,10 @@ Route::middleware(['auth', 'auth.session', 'sitzung', 'zf'])->group(function () 
     Route::post('/projekte/{projekt}/abschluss', [\App\Http\Controllers\AbschlussController::class, 'abschliessen'])->name('abschluss.speichern');
     Route::post('/projekte/{projekt}/oeffnen', [\App\Http\Controllers\AbschlussController::class, 'oeffnen'])->name('abschluss.oeffnen');
     Route::get('/abschluesse/{abschluss}/bericht', [\App\Http\Controllers\AbschlussController::class, 'bericht'])->name('abschluss.bericht');
+    Route::post('/projekte/{projekt}/links', [\App\Http\Controllers\AnhangController::class, 'link'])->name('anhang.link');
+    Route::post('/projekte/{projekt}/anhaenge', [\App\Http\Controllers\AnhangController::class, 'datei'])->name('anhang.datei');
+    Route::get('/anhaenge/{anhang}', [\App\Http\Controllers\AnhangController::class, 'laden'])->name('anhang.laden');
+    Route::delete('/anhaenge/{anhang}', [\App\Http\Controllers\AnhangController::class, 'entfernen'])->name('anhang.entfernen');
     Route::patch('/projekte/{projekt}/leitung', [ProjektController::class, 'leitung'])->name('projekte.leitung');
     Route::patch('/projekte/{projekt}/termin', [ProjektController::class, 'termin'])->name('projekte.termin');
     Route::patch('/projekte/{projekt}/details', [ProjektController::class, 'details'])->name('projekte.details');
