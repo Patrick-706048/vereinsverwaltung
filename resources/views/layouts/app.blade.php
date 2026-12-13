@@ -25,7 +25,7 @@
   @can('feedback_verwalten')<a class="{{ request()->routeIs('feedback.alle') ? 'on' : '' }}" href="{{ route('feedback.alle') }}">Rückmeldungen</a>@endcan
   @can('rechte_verwalten')<a class="{{ request()->routeIs('nutzer.*') ? 'on' : '' }}" href="{{ route('nutzer.index') }}">Nutzer</a>@endcan</nav>
  @endif
- <span class="userbar"><a href="{{ route('hilfe') }}" class="dim">Hilfe</a>
+ <span class="userbar">@unless($kompakt ?? false)<a href="{{ route('hilfe') }}" class="dim">Hilfe</a>@endunless
   <a href="{{ route('passwort.aendern') }}" class="dim">{{ auth()->user()->name }}</a>
   <form method="post" action="{{ route('logout') }}">@csrf <button style="padding:4px 10px;font-size:13px">Abmelden</button></form></span>
  @endauth

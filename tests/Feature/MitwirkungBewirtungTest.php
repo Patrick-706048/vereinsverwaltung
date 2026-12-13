@@ -70,6 +70,8 @@ class MitwirkungBewirtungTest extends TestCase
         $p = $this->person->fresh();
         $this->assertFalse($p->mitwirkung);
         $this->assertTrue($p->bewirtung);
-        $this->get("/projekte/{$this->projekt->id}")->assertOk()->assertSee('Sicherheit: nicht nötig')->assertSee('Hygiene: fehlt');
+        $this->get("/projekte/{$this->projekt->id}")->assertOk()->assertSee('Hygiene: fehlt')->assertDontSee('Sicherheit: fehlt');
+        auth()->user()->update(['ansicht' => 'erweitert']);  // die erweiterte Ansicht nennt auch, was nicht nötig ist
+        $this->get("/projekte/{$this->projekt->id}")->assertOk()->assertSee('Sicherheit: nicht nötig');
     }
 }

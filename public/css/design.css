@@ -121,3 +121,6 @@ dialog.fenster .card { border:0; padding:0; margin:8px 0; background:transparent
 .linkknopf { background:none; border:0; padding:0; color:var(--blue); cursor:pointer; font:inherit; text-decoration:underline; min-height:0 !important; }
 .linkknopf:hover { border:0; }
 html[data-ansicht="aufgeraeumt"] .grid.kacheln .big { font-size:22px; }
+
+/* Menü am Handy: alle Punkte der aufgeräumten Ansicht sollen ohne Wischen sichtbar sein */
+@media (max-width:480px) { html[data-ansicht="aufgeraeumt"] .top nav { overflow-x:visible; white-space:nowrap; justify-content:space-between; } html[data-ansicht="aufgeraeumt"] .top nav a { padding:6px 4px; font-size:13px; } }

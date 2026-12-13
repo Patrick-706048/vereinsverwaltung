@@ -230,6 +230,8 @@ class NachweiseTest extends TestCase
         $z = app(NachweisService::class)->matrix($this->projekt, $this->projekt->nachweisJahr());
         $this->assertSame('offen', $z[0]['stand']['hygiene']->status());
         $this->assertNull($z[0]['stand']['foto']);
-        $this->actingAs($this->verwalter(Funktion::NachweiseSenden))->get("/projekte/{$this->projekt->id}")->assertOk()->assertSee('Hygiene: offen');
+        $v = $this->verwalter(Funktion::NachweiseSenden);
+        $v->update(['ansicht' => 'erweitert']); // die erweiterte Ansicht zeigt jeden Stand, auch wenn die Erklärung nicht nötig ist
+        $this->actingAs($v)->get("/projekte/{$this->projekt->id}")->assertOk()->assertSee('Hygiene: offen');
     }
 }
