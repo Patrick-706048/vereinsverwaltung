@@ -26,6 +26,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Erzeugte Links (auch in Mails) kommen aus APP_URL, nicht aus dem Host-Kopf der Anfrage (Schutz vor Host-Header-Einschleusung).
+        $url = (string) config('app.url');
+        if ($url !== '' && ! str_contains($url, 'localhost') && ! $this->app->runningUnitTests()) {
+            \Illuminate\Support\Facades\URL::forceRootUrl($url);
+        }
         \Illuminate\Support\Facades\View::composer('*', fn ($v) => $v->with('kompakt', auth()->check() && auth()->user()->kompakt()));
         \Illuminate\Support\Carbon::macro('lokal', function () {
             /** @var \Carbon\CarbonInterface $this */
