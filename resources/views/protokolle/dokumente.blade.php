@@ -10,7 +10,7 @@
   @foreach($dokumente->get($o->id, []) as $p) @include('protokolle.eintrag') @endforeach
   @can('protokolle_verwalten')<details class="aendern"><summary>Ordner ändern</summary>
    <form method="post" action="{{ route('ordner.aendern', $o) }}" class="row">@csrf @method('PUT')<input class="t" name="name" type="text" value="{{ $o->name }}" required><button>Umbenennen</button></form>
-   <form method="post" action="{{ route('ordner.loeschen', $o) }}" onsubmit="return confirm('Ordner entfernen? Die Dokumente bleiben erhalten.')">@csrf @method('DELETE')<button>Ordner entfernen</button></form></details>@endcan
+   <form method="post" action="{{ route('ordner.loeschen', $o) }}" data-confirm="Ordner entfernen? Die Dokumente bleiben erhalten.">@csrf @method('DELETE')<button>Ordner entfernen</button></form></details>@endcan
  </details>
 @endforeach
 <div class="card"><h3>Ohne Ordner</h3>

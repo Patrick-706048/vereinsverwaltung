@@ -11,7 +11,7 @@
  @if($person->gesperrt_am)<div class="warn">Gesperrt seit {{ $person->gesperrt_am->format('d.m.Y') }}, Löschung beantragt am {{ $person->loeschantrag_am?->format('d.m.Y') }}. Wird automatisch gelöscht, sobald nichts mehr aufbewahrt werden muss.</div>@endif
  @if($hindernisse)<div class="warn">@foreach($hindernisse as $h)<div>{{ $h }}</div>@endforeach</div>@endif
  @foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
- <form method="post" action="{{ route('datenschutz.anonymisieren', $person) }}" onsubmit="return confirm('Wirklich löschen beziehungsweise sperren? Das ist nicht rückgängig zu machen.')">@csrf
+ <form method="post" action="{{ route('datenschutz.anonymisieren', $person) }}" data-confirm="Wirklich löschen beziehungsweise sperren? Das ist nicht rückgängig zu machen.">@csrf
   <label class="row" style="border:0"><input type="checkbox" name="identitaet" value="1"> <span>Die Identität der anfragenden Person ist geprüft.</span></label>
   <label class="row" style="border:0"><input type="checkbox" name="bestaetigung" value="1"> <span>Ich habe geprüft, dass keine andere Pflicht entgegensteht.</span></label>
   <button>Löschung durchführen</button></form>

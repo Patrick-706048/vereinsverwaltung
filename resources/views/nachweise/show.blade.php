@@ -19,7 +19,7 @@
  <div class="card"><h3>Unterschrift entfernen</h3>
   <p class="hint">Nur wenn sie falsch erfasst wurde, zum Beispiel für die falsche Person. Unterschrift und Dokument werden endgültig gelöscht, der Nachweis fehlt danach wieder. Vermerkt wird, wer wann warum entfernt hat. Eine bereits verschickte E-Mail lässt sich nicht zurückholen. Will jemand eine Erlaubnis zurückziehen, ist das ein Widerruf, kein Entfernen.</p>
   @foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
-  <form method="post" action="{{ route('nachweise.entfernen', $n) }}" class="row" style="border:0" onsubmit="return confirm('Diese Unterschrift endgültig entfernen?')">@csrf @method('DELETE')
+  <form method="post" action="{{ route('nachweise.entfernen', $n) }}" class="row" style="border:0" data-confirm="Diese Unterschrift endgültig entfernen?">@csrf @method('DELETE')
    @if($zurueck)<input type="hidden" name="projekt" value="{{ $zurueck->id }}">@endif
    <input class="t" name="grund" type="text" required maxlength="200" placeholder="Grund, z. B. falsche Person"><button>Entfernen</button></form>
  </div>

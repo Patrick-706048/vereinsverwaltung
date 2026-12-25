@@ -6,7 +6,7 @@
 <x-hilfe k="abschluss" />
 @php($zu = $projekt->abgeschlossen())
 @if(! $zu)
-<form method="post" action="{{ route('abschluss.speichern', $projekt) }}" onsubmit="return confirm('Projekt jetzt abschließen? Danach ist es gesperrt.')">@csrf
+<form method="post" action="{{ route('abschluss.speichern', $projekt) }}" data-confirm="Projekt jetzt abschließen? Danach ist es gesperrt.">@csrf
  @foreach($punkte as $p)
   <div class="card"><header><h3>{{ $p['titel'] }}</h3><span class="pill {{ ! $p['offen'] ? 'ok' : ($p['muss'] ? 'bad' : 'warn') }}">{{ ! $p['offen'] ? 'in Ordnung' : count($p['offen']).' offen' }}</span></header>
    @if($p['offen'])<p class="dim" style="margin:4px 0">{{ implode(', ', $p['offen']) }}</p>

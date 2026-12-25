@@ -39,7 +39,7 @@ class BeschriftungTest extends TestCase
         \App\Models\Beitrittsantrag::create($a + ['name' => 'Dieter Neu', 'email' => 'd2@example.test']);
         Person::create(['name' => 'Bekannt Person', 'email' => 'd1@example.test']);
         $r = $this->actingAs($u)->get('/beitritte')->assertOk();
-        $r->assertSee('Es liegen 2 Anträge mit gleichem Namen', false)->assertSee('Es gibt schon eine Person mit dieser E-Mail: Bekannt Person', false)->assertSee('onsubmit="return confirm(', false)->assertSee('d2@example.test');
+        $r->assertSee('Es liegen 2 Anträge mit gleichem Namen', false)->assertSee('Es gibt schon eine Person mit dieser E-Mail: Bekannt Person', false)->assertSee('data-confirm="', false)->assertSee('d2@example.test');
         $reihe = Projektreihe::create(['name' => 'T']);
         $p = Projekt::create(['projektreihe_id' => $reihe->id, 'name' => 'Stück', 'termin' => now()->addDays(60)]);
         $this->get("/projekte/{$p->id}")->assertOk()->assertSee('jetzt per E-Mail an alle Beteiligten senden', false);

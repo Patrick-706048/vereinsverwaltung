@@ -24,7 +24,7 @@
      @if($z['projekt'])<input type="hidden" name="projekt_id" value="{{ $z['projekt']->id }}">@else<input type="hidden" name="jahr" value="{{ $z['jahr'] }}">@endif
      <button class="{{ $z['status'] === 'nicht erteilt' ? '' : 'primary' }}">{{ $z['status'] === 'nicht erteilt' ? 'Neu fragen' : 'Vor Ort' }}</button></form>@endif
    @if($z['ansehen'] && $z['n']->dokument_pfad)<a class="btn" href="{{ route('nachweise.dokument', $z['n']) }}">PDF</a>
-    @can('nachweise_senden')<form method="post" action="{{ route('nachweise.widerruf', $z['n']) }}" onsubmit="return confirm('{{ $z['n']->widerrufen_am ? 'Widerruf wieder aufheben?' : 'Widerruf für diese Erklärung eintragen?' }}')">@csrf @method('PATCH')<button>{{ $z['n']->widerrufen_am ? 'Widerruf aufheben' : 'Widerruf' }}</button></form>@endcan @endif</div>
+    @can('nachweise_senden')<form method="post" action="{{ route('nachweise.widerruf', $z['n']) }}" data-confirm="{{ $z['n']->widerrufen_am ? 'Widerruf wieder aufheben?' : 'Widerruf für diese Erklärung eintragen?' }}">@csrf @method('PATCH')<button>{{ $z['n']->widerrufen_am ? 'Widerruf aufheben' : 'Widerruf' }}</button></form>@endcan @endif</div>
  @endforeach
 </div>
 @endsection

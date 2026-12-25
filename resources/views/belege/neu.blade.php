@@ -30,7 +30,7 @@
   <label class="f" for="s">Wie ist die Rechnung bezahlt? *</label>
   <select id="s" name="status">@foreach(['unbezahlt' => 'noch unbezahlt', 'privat_gezahlt' => 'ich habe privat bezahlt (Erstattung nötig)', 'vom_verein_bezahlt' => 'vom Verein bezahlt'] as $k => $t)<option value="{{ $k }}" @selected(old('status', 'unbezahlt') === $k)>{{ $t }}</option>@endforeach</select>
   <p><button class="primary">Hochladen</button></p></form></div>
-<script>
+<script nonce="{{ $cspNonce }}">
 document.getElementById('bf').onsubmit=function(e){var f=document.getElementById('d').files,m=[];
  if(!f.length)m.push('Bitte wähle eine Datei aus.');
  var nurBilder=f.length>0&&Array.prototype.every.call(f,function(x){return /\.(jpe?g|png)$/i.test(x.name)||x.name==='scan.pdf'});

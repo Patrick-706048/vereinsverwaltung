@@ -9,5 +9,5 @@
   @foreach($keys as $k)<p style="display:flex;gap:8px;color:var(--dim);font-size:14px"><span aria-hidden="true" style="color:var(--blue)">ⓘ</span><span>{{ $texte[$k] }}</span></p>@endforeach</div>
 @endforeach
 <p class="dim">Etwas fehlt oder ist unklar? Unten rechts auf „Rückmeldung“ tippen.</p>
-<script>(function(){var c=document.getElementById("hilfetoggle");c.checked=document.documentElement.getAttribute("data-hilfe")!=="aus";c.onchange=function(){var w=c.checked?"an":"aus";document.documentElement.setAttribute("data-hilfe",w);try{localStorage.setItem("hilfe",w)}catch(e){}}})();</script>
+<script nonce="{{ $cspNonce }}">(function(){var c=document.getElementById("hilfetoggle");c.checked=document.documentElement.getAttribute("data-hilfe")!=="aus";c.onchange=function(){var w=c.checked?"an":"aus";document.documentElement.setAttribute("data-hilfe",w);try{localStorage.setItem("hilfe",w)}catch(e){}}})();</script>
 @endsection

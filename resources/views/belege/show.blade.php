@@ -56,14 +56,14 @@
    @if($b->eingereicht_von_user_id === auth()->id())
     <button disabled title="Eigene Auslagen erstattet eine andere Person mit dieser Funktion">An mich erstatten (nicht möglich)</button><span class="hint">Eigene Auslagen erstattet immer eine andere Person mit der Funktion „Belege erstatten“ (Vier-Augen-Prinzip).</span>
    @else
-    <form method="post" action="{{ route('belege.status', $b) }}" onsubmit="return confirm('Als an {{ $b->einreicher->name }} erstattet markieren? Die Überweisung machst du selbst bei der Bank.')">@csrf @method('PATCH')<input type="hidden" name="aktion" value="erstattet"><button class="primary">An {{ $b->einreicher->name }} erstattet, markieren</button></form>
+    <form method="post" action="{{ route('belege.status', $b) }}" data-confirm="Als an {{ $b->einreicher->name }} erstattet markieren? Die Überweisung machst du selbst bei der Bank.">@csrf @method('PATCH')<input type="hidden" name="aktion" value="erstattet"><button class="primary">An {{ $b->einreicher->name }} erstattet, markieren</button></form>
    @endif
   @endif
   @if($b->status === 'vom_verein_bezahlt' || $b->status === 'erstattet')<span class="dim">Erledigt.</span>@endif
  </div>
  @foreach($errors->all() as $e)<div class="err">{{ $e }}</div>@endforeach
  @if($kasse)
- <form method="post" action="{{ route('belege.storno', $b) }}" class="row" onsubmit="return confirm('Beleg wirklich stornieren? Er bleibt zur Nachvollziehbarkeit sichtbar, kann aber nicht mehr bezahlt oder erstattet werden.')">@csrf<input class="t" name="grund" type="text" placeholder="Grund für die Stornierung" required><button>Stornieren</button></form>
+ <form method="post" action="{{ route('belege.storno', $b) }}" class="row" data-confirm="Beleg wirklich stornieren? Er bleibt zur Nachvollziehbarkeit sichtbar, kann aber nicht mehr bezahlt oder erstattet werden.">@csrf<input class="t" name="grund" type="text" placeholder="Grund für die Stornierung" required><button>Stornieren</button></form>
  @endif
 </div>
 @endif

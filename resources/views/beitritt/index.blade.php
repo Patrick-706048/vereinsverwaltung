@@ -10,8 +10,8 @@
   <div class="row"><span class="t"><b>{{ $a->name }}</b> <span class="pill info">{{ $a->mitgliedsart() }}</span> · {{ $a->email }}<br><span class="dim">{{ $a->strasse }} {{ $a->plz }} {{ $a->ort }} · geboren {{ $a->geburtsdatum->format('d.m.Y') }}{{ $a->minderjaehrig() ? ' · minderjährig, Sorgeberechtigte: '.$a->sorgeberechtigte_name.' ('.$a->sorgeberechtigte_email.')' : '' }}</span>
    @if($a->bemerkung)<br><span class="dim">„{{ $a->bemerkung }}“</span>@endif
    @foreach($doppelt[$a->id] ?? [] as $d)<br><span class="warn">⚠ {{ $d }}</span>@endforeach</span>
-   <form method="post" action="{{ route('beitritte.entscheiden', $a) }}" onsubmit="return confirm('{{ $a->name }} jetzt aufnehmen? Die Person steht danach unter Personen und bekommt sofort die Willkommensmail.')">@csrf<input type="hidden" name="entscheidung" value="angenommen"><button class="primary">Aufnehmen</button></form>
-   <form method="post" action="{{ route('beitritte.entscheiden', $a) }}" onsubmit="return confirm('Antrag von {{ $a->name }} ablehnen? Die Person bekommt eine E-Mail.')">@csrf<input type="hidden" name="entscheidung" value="abgelehnt"><button>Ablehnen</button></form></div>
+   <form method="post" action="{{ route('beitritte.entscheiden', $a) }}" data-confirm="{{ $a->name }} jetzt aufnehmen? Die Person steht danach unter Personen und bekommt sofort die Willkommensmail.">@csrf<input type="hidden" name="entscheidung" value="angenommen"><button class="primary">Aufnehmen</button></form>
+   <form method="post" action="{{ route('beitritte.entscheiden', $a) }}" data-confirm="Antrag von {{ $a->name }} ablehnen? Die Person bekommt eine E-Mail.">@csrf<input type="hidden" name="entscheidung" value="abgelehnt"><button>Ablehnen</button></form></div>
  @empty<p class="dim">Keine offenen Anträge.</p>@endforelse
 </div>
 <div class="card"><header><h3>Zuletzt entschieden</h3></header>

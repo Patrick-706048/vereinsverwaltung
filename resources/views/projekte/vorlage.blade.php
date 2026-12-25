@@ -9,7 +9,7 @@
  <div class="card"><header><h3>{{ $b->name }}</h3>
    <details class="aendern"><summary>Bereich ändern</summary>
     <form method="post" action="{{ route('vorlage.bereich.aendern', $b) }}" class="row">@csrf @method('PUT')<input class="t" name="name" type="text" value="{{ $b->name }}" required><button>Speichern</button></form>
-    <form method="post" action="{{ route('vorlage.bereich.loeschen', $b) }}" onsubmit="return confirm('Bereich samt seinen Aufgaben aus der Vorlage entfernen?')">@csrf @method('DELETE')<button>Bereich entfernen</button></form></details></header>
+    <form method="post" action="{{ route('vorlage.bereich.loeschen', $b) }}" data-confirm="Bereich samt seinen Aufgaben aus der Vorlage entfernen?">@csrf @method('DELETE')<button>Bereich entfernen</button></form></details></header>
   @foreach($b->aufgaben as $a)
    <div class="row"><span class="t">{{ $a->titel }}</span>
    <span class="dim">{{ $a->tage_vor_termin === null ? 'ohne Fälligkeit' : abs($a->tage_vor_termin).' Tage '.($a->tage_vor_termin >= 0 ? 'vorher' : 'nachher') }}</span>

@@ -28,7 +28,7 @@
  @can('projekt-nachweise-senden', $projekt) @if(! $zu)
  <x-fenster id="mails-senden" titel="Per E-Mail zum Unterschreiben schicken" knopf="E-Mails senden …" aufklapper="Per E-Mail zum Unterschreiben schicken"><span class="btn-gruppe">
   @foreach(\App\Enums\NachweisArt::cases() as $art)
-   <form method="post" action="{{ route('nachweise.senden', $projekt) }}" onsubmit="return confirm('{{ $art->bezeichnung() }} jetzt per E-Mail an alle Beteiligten senden, die noch nicht gültig unterschrieben haben?')">@csrf<input type="hidden" name="art" value="{{ $art->value }}"><button>{{ $art->bezeichnung() }} senden</button></form>
+   <form method="post" action="{{ route('nachweise.senden', $projekt) }}" data-confirm="{{ $art->bezeichnung() }} jetzt per E-Mail an alle Beteiligten senden, die noch nicht gültig unterschrieben haben?">@csrf<input type="hidden" name="art" value="{{ $art->value }}"><button>{{ $art->bezeichnung() }} senden</button></form>
   @endforeach</span></x-fenster>
  @endif @endcan
 </div>
@@ -77,9 +77,9 @@
  <x-hilfe k="anhaenge" />
  @if($matrix !== null && ($ohneErlaubnis ?? []))<p class="warn">Keine Foto- und Videoerlaubnis von: {{ implode(', ', $ohneErlaubnis) }}. Von diesen Personen bitte nichts veröffentlichen.</p>@endif
  @foreach($links as $a)<div class="row"><a class="t" href="{{ $a->url }}" target="_blank" rel="noopener noreferrer">{{ $a->titel }}</a><span class="hint">{{ $a->host() }}</span>
-  @if($darfAnhang)<form method="post" action="{{ route('anhang.entfernen', $a) }}" onsubmit="return confirm('Link aus der Liste entfernen?')">@csrf @method('DELETE')<button>Entfernen</button></form>@endif</div>@endforeach
+  @if($darfAnhang)<form method="post" action="{{ route('anhang.entfernen', $a) }}" data-confirm="Link aus der Liste entfernen?">@csrf @method('DELETE')<button>Entfernen</button></form>@endif</div>@endforeach
  @foreach($dateien as $a)<div class="row"><a class="t" href="{{ route('anhang.laden', $a) }}">{{ $a->titel }}</a><span class="hint">{{ $a->datei_name }}</span>
-  @if($darfAnhang)<form method="post" action="{{ route('anhang.entfernen', $a) }}" onsubmit="return confirm('Datei aus der Liste entfernen? Sie bleibt im Archiv.')">@csrf @method('DELETE')<button>Entfernen</button></form>@endif</div>@endforeach
+  @if($darfAnhang)<form method="post" action="{{ route('anhang.entfernen', $a) }}" data-confirm="Datei aus der Liste entfernen? Sie bleibt im Archiv.">@csrf @method('DELETE')<button>Entfernen</button></form>@endif</div>@endforeach
  @if($projekt->anhaenge->isEmpty())<p class="dim">Noch nichts hinterlegt.</p>@endif
  @if($darfAnhang)
  <details class="aendern" @if($errors->has('url') || $errors->has('datei') || $errors->has('titel')) open @endif><summary>+ Link hinzufügen (Fotos, Videos, Alben)</summary>
@@ -99,10 +99,10 @@
  @forelse($projekt->beteiligte as $b)
   <div class="row"><span class="t">{{ $b->name }} <span class="dim">{{ $b->ist_mitglied ? 'Mitglied' : 'Gast' }}{{ $b->minderjaehrig() ? ', minderjährig' : '' }}</span></span>
    @can('projekt-pflegen', $projekt)<form method="post" action="{{ route('beteiligte.haken', [$projekt, $b]) }}" class="nowrap">@csrf @method('PATCH')
-     <label><input type="checkbox" name="mitwirkung" value="1" @checked($b->mitwirkung) onchange="this.form.submit()"> Mitwirkung</label>
-     <label><input type="checkbox" name="bewirtung" value="1" @checked($b->bewirtung) onchange="this.form.submit()"> Bewirtung</label>
+     <label><input type="checkbox" name="mitwirkung" value="1" @checked($b->mitwirkung) class="auto-submit"> Mitwirkung</label>
+     <label><input type="checkbox" name="bewirtung" value="1" @checked($b->bewirtung) class="auto-submit"> Bewirtung</label>
      <noscript><button>Speichern</button></noscript></form>
-   <form method="post" action="{{ route('beteiligte.weg', [$projekt, $b]) }}">@csrf @method('DELETE')<button onclick="return confirm('Aus diesem Projekt entfernen?')">Entfernen</button></form>@endcan</div>
+   <form method="post" action="{{ route('beteiligte.weg', [$projekt, $b]) }}">@csrf @method('DELETE')<button data-confirm="Aus diesem Projekt entfernen?">Entfernen</button></form>@endcan</div>
  @empty<p class="dim">Noch keine Beteiligten.</p>@endforelse
  @can('projekt-pflegen', $projekt)
  <form method="post" action="{{ route('beteiligte.hinzu', $projekt) }}" class="row">@csrf

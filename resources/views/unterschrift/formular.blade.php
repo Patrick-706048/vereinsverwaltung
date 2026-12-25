@@ -26,7 +26,7 @@
   <p class="row" style="border:0"><button type="button" id="clr">Löschen</button> <button class="primary" style="flex:1">Unterschreiben und absenden</button></p>
   @if($n->art === 'foto')<p id="ablehnen"><button name="ablehnen" value="1" style="width:100%">Nicht einverstanden</button><span class="hint">Die Erlaubnis ist freiwillig. Dafür ist keine Unterschrift nötig.</span></p>@endif
  </form></div>
-<script>
+<script nonce="{{ $cspNonce }}">
 const c=document.getElementById('c'),x=c.getContext('2d'),u=document.getElementById('u');let d=false,hat=false;
 function size(){const r=c.getBoundingClientRect(),s=window.devicePixelRatio||1;c.width=r.width*s;c.height=r.height*s;x.setTransform(s,0,0,s,0,0);x.lineWidth=2.5;x.lineCap='round';x.strokeStyle='#111111'}
 size();

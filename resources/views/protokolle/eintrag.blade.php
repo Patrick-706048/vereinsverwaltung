@@ -6,4 +6,4 @@
    <select name="art" aria-label="Art" style="width:auto">@foreach(\App\Models\Protokoll::ARTEN as $k => $t)<option value="{{ $k }}" @selected($p->art === $k)>{{ $t }}</option>@endforeach</select>
    @isset($ordner)<select name="ordner_id" aria-label="Ordner" style="width:auto"><option value="">ohne Ordner</option>@foreach($ordner as $o)<option value="{{ $o->id }}" @selected($p->ordner_id === $o->id)>{{ $o->name }}</option>@endforeach</select>@endisset
    <button>Speichern</button></form>
-  <form method="post" action="{{ route('protokolle.loeschen', $p) }}" onsubmit="return confirm('Aus der Liste entfernen? Die Datei bleibt im Archiv.')">@csrf @method('DELETE')<button>Aus Liste entfernen</button></form></details>@endcan</div>
+  <form method="post" action="{{ route('protokolle.loeschen', $p) }}" data-confirm="Aus der Liste entfernen? Die Datei bleibt im Archiv.">@csrf @method('DELETE')<button>Aus Liste entfernen</button></form></details>@endcan</div>

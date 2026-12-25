@@ -5,7 +5,7 @@
 <div class="row" style="border:0;padding:0"><div class="t"><h2 style="margin:0">{{ $zeit }}, {{ explode(' ', auth()->user()->name)[0] }}</h2>
  <span class="dim">{{ now()->translatedFormat('l, d. F Y') }}</span></div>
  @if($laufende->count() > 1)
-  <form method="get" class="row" style="border:0;padding:0"><select name="projekt" onchange="this.form.submit()" style="width:auto" aria-label="Projekt wählen">
+  <form method="get" class="row" style="border:0;padding:0"><select name="projekt" class="auto-submit" style="width:auto" aria-label="Projekt wählen">
    @foreach($laufende as $l)<option value="{{ $l->id }}" @selected($projekt && $projekt->id === $l->id)>{{ $l->name }} · {{ $l->termin->format('d.m.Y') }}</option>@endforeach</select></form>
  @endif</div>
 
