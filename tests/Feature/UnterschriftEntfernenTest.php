@@ -29,7 +29,7 @@ class UnterschriftEntfernenTest extends TestCase
         $text = NachweisText::create(['art' => 'sicherheit', 'version' => 1, 'titel' => 'S', 'text' => 'Beispieltext']);
         Storage::disk('local')->put('u.png', 'x');
         Storage::disk('local')->put('d.pdf', 'x');
-        $n = Nachweis::create(['art' => 'sicherheit', 'person_id' => $person->id, 'jahr' => now()->year, 'text_id' => $text->id, 'unterzeichnet_am' => now(),
+        $n = Nachweis::create(['art' => 'sicherheit', 'person_id' => $person->id, 'jahr' => $projekt->nachweisJahr(), 'text_id' => $text->id, 'unterzeichnet_am' => now(),
             'unterzeichner_name' => 'Jemand Anders', 'weg' => 'vor_ort', 'unterschrift_pfad' => 'u.png', 'dokument_pfad' => 'd.pdf']);
 
         // Projektleitung sieht, entfernt aber nicht
